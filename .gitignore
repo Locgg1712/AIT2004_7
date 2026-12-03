@@ -1,0 +1,24 @@
+# Ignore everything by default
+*
+
+# Track core config & README
+!.gitignore
+!README.md
+
+# Track full runnable CS188 lab folders (Projects 1, 2, 3, 5)
+!search/
+!search/**
+!multiagent/
+!multiagent/**
+!reinforcement/
+!reinforcement/**
+!machinelearning/
+!machinelearning/**
+
+# Exclude Python caches, logs, archives & local/personal files
+__pycache__/
+**/__pycache__/
+*.pyc
+*.pyo
+*.log
+*.zip
