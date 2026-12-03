@@ -1,0 +1,1745 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Project 5 AI Lab — Học Tương Tác Mạng Nơ-ron, RNN, CNN, Attention &amp; GPT (CS188)</title>
+<style>
+  :root {
+    --bg: #0b1020;
+    --bg2: #11182c;
+    --card: #161f38;
+    --card-border: #263357;
+    --text: #e6edf7;
+    --muted: #93a4c3;
+    --cyan: #38bdf8;
+    --violet: #a78bfa;
+    --emerald: #34d399;
+    --amber: #fbbf24;
+    --rose: #fb7185;
+    --code-bg: #0a0f1d;
+    --radius: 14px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    background: radial-gradient(circle at 15% 10%, #152142 0%, var(--bg) 45%, #070b16 100%);
+    color: var(--text);
+    line-height: 1.6;
+    min-height: 100vh;
+  }
+  header {
+    padding: 28px 24px 18px;
+    border-bottom: 1px solid var(--card-border);
+    background: rgba(11, 16, 32, 0.85);
+    backdrop-filter: blur(10px);
+    position: sticky;
+    top: 0;
+    z-index: 50;
+  }
+  .header-inner {
+    max-width: 1220px;
+    margin: 0 auto;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+  }
+  .brand h1 {
+    font-size: 1.45rem;
+    font-weight: 700;
+    background: linear-gradient(90deg, var(--cyan), var(--violet), var(--emerald));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  .brand p { color: var(--muted); font-size: 0.9rem; margin-top: 2px; }
+  nav.tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  nav.tabs button {
+    background: var(--card);
+    color: var(--muted);
+    border: 1px solid var(--card-border);
+    padding: 9px 15px;
+    border-radius: 999px;
+    cursor: pointer;
+    font-size: 0.88rem;
+    font-weight: 600;
+    transition: all 0.2s ease;
+  }
+  nav.tabs button:hover { color: var(--text); border-color: var(--cyan); }
+  nav.tabs button.active {
+    background: linear-gradient(135deg, rgba(56,189,248,0.22), rgba(167,139,250,0.25));
+    color: #fff;
+    border-color: var(--cyan);
+    box-shadow: 0 0 18px rgba(56,189,248,0.22);
+  }
+  main {
+    max-width: 1220px;
+    margin: 26px auto 64px;
+    padding: 0 20px;
+  }
+  .tab-panel { display: none; animation: fadeIn 0.25s ease; }
+  .tab-panel.active { display: block; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+  .section-title {
+    font-size: 1.35rem;
+    margin: 28px 0 14px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .section-title:first-child { margin-top: 0; }
+  .badge {
+    font-size: 0.72rem;
+    font-weight: 700;
+    padding: 3px 9px;
+    border-radius: 999px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+  .b-cyan { background: rgba(56,189,248,0.16); color: var(--cyan); border: 1px solid rgba(56,189,248,0.35); }
+  .b-violet { background: rgba(167,139,250,0.16); color: var(--violet); border: 1px solid rgba(167,139,250,0.35); }
+  .b-emerald { background: rgba(52,211,153,0.16); color: var(--emerald); border: 1px solid rgba(52,211,153,0.35); }
+  .b-amber { background: rgba(251,191,36,0.16); color: var(--amber); border: 1px solid rgba(251,191,36,0.35); }
+  .b-rose { background: rgba(251,113,133,0.16); color: var(--rose); border: 1px solid rgba(251,113,133,0.35); }
+
+  .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(460px, 1fr)); gap: 18px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
+  @media (max-width: 600px) { .grid-2 { grid-template-columns: 1fr; } }
+
+  .card {
+    background: var(--card);
+    border: 1px solid var(--card-border);
+    border-radius: var(--radius);
+    padding: 20px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+  }
+  .card h3 { font-size: 1.06rem; margin-bottom: 10px; color: #fff; }
+  .card p, .card li { color: var(--muted); font-size: 0.92rem; }
+  .card ul { padding-left: 18px; margin-top: 6px; }
+  .card li { margin-bottom: 4px; }
+  .highlight { color: var(--text); font-weight: 600; }
+
+  pre {
+    background: var(--code-bg);
+    border: 1px solid #1e2b4a;
+    border-radius: 10px;
+    padding: 13px 15px;
+    overflow-x: auto;
+    font-family: 'Cascadia Code', 'Fira Code', Consolas, monospace;
+    font-size: 0.82rem;
+    line-height: 1.5;
+    color: #dbeafe;
+    margin: 10px 0;
+  }
+  code {
+    font-family: 'Cascadia Code', 'Fira Code', Consolas, monospace;
+    background: rgba(56,189,248,0.1);
+    color: var(--cyan);
+    padding: 1px 5px;
+    border-radius: 5px;
+    font-size: 0.86em;
+  }
+  pre code { background: transparent; color: inherit; padding: 0; }
+  .kw { color: #c084fc; }
+  .fn { color: #38bdf8; }
+  .cm { color: #64748b; }
+  .num { color: #fbbf24; }
+
+  .controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+    margin: 12px 0;
+  }
+  .btn {
+    background: linear-gradient(135deg, #2563eb, #7c3aed);
+    color: #fff;
+    border: none;
+    padding: 8px 14px;
+    border-radius: 9px;
+    font-weight: 600;
+    font-size: 0.85rem;
+    cursor: pointer;
+    transition: transform 0.12s ease, opacity 0.15s;
+  }
+  .btn:hover { opacity: 0.92; transform: translateY(-1px); }
+  .btn-secondary {
+    background: #1f2b4d;
+    border: 1px solid var(--card-border);
+    color: var(--text);
+  }
+  .btn-emerald { background: linear-gradient(135deg, #059669, #0d9488); }
+  .btn-amber { background: linear-gradient(135deg, #d97706, #ea580c); }
+
+  .slider-row {
+    display: grid;
+    grid-template-columns: 115px 1fr 64px;
+    gap: 10px;
+    align-items: center;
+    margin: 7px 0;
+    font-size: 0.88rem;
+  }
+  input[type="range"] { width: 100%; accent-color: var(--cyan); cursor: pointer; }
+  select, input[type="text"] {
+    background: var(--code-bg);
+    color: var(--text);
+    border: 1px solid var(--card-border);
+    border-radius: 8px;
+    padding: 7px 11px;
+    font-size: 0.88rem;
+  }
+  canvas {
+    width: 100%;
+    background: #090e1c;
+    border: 1px solid #1f2d4f;
+    border-radius: 10px;
+    display: block;
+  }
+
+  .stat-strip {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: 10px;
+    margin: 12px 0;
+  }
+  .stat-box {
+    background: var(--code-bg);
+    border: 1px solid #1e2b4a;
+    border-radius: 10px;
+    padding: 10px 12px;
+    text-align: center;
+  }
+  .stat-box .lbl { font-size: 0.74rem; color: var(--muted); text-transform: uppercase; }
+  .stat-box .val { font-size: 1.15rem; font-weight: 700; color: var(--cyan); margin-top: 2px; }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 10px 0;
+    font-size: 0.85rem;
+  }
+  th, td {
+    border-bottom: 1px solid var(--card-border);
+    padding: 8px 10px;
+    text-align: left;
+  }
+  th { color: var(--cyan); font-weight: 700; background: rgba(56,189,248,0.06); }
+  tr:hover td { background: rgba(255,255,255,0.02); }
+
+  .formula {
+    background: rgba(167,139,250,0.08);
+    border-left: 3px solid var(--violet);
+    padding: 10px 14px;
+    border-radius: 0 8px 8px 0;
+    font-family: 'Cascadia Code', Consolas, monospace;
+    font-size: 0.88rem;
+    color: #f1f5f9;
+    margin: 10px 0;
+  }
+  .callout {
+    background: rgba(52,211,153,0.08);
+    border-left: 3px solid var(--emerald);
+    padding: 10px 14px;
+    border-radius: 0 8px 8px 0;
+    font-size: 0.88rem;
+    color: #d1fae5;
+    margin: 10px 0;
+  }
+  .warn {
+    background: rgba(251,191,36,0.09);
+    border-left: 3px solid var(--amber);
+    padding: 10px 14px;
+    border-radius: 0 8px 8px 0;
+    font-size: 0.88rem;
+    color: #fef3c7;
+    margin: 10px 0;
+  }
+
+  /* Convolution interactive grid */
+  .conv-wrap { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; justify-content: center; margin-top: 10px; }
+  .matrix-grid { display: grid; gap: 4px; }
+  .cell {
+    width: 44px; height: 44px;
+    display: flex; align-items: center; justify-content: center;
+    border-radius: 7px;
+    font-family: 'Cascadia Code', monospace;
+    font-size: 0.82rem;
+    font-weight: 700;
+    border: 1px solid #263357;
+    background: #0d1427;
+    color: var(--text);
+    user-select: none;
+    transition: all 0.15s;
+  }
+  .cell.clickable { cursor: pointer; }
+  .cell.win { border-color: var(--amber); box-shadow: 0 0 10px rgba(251,191,36,0.45); background: rgba(251,191,36,0.18); }
+  .cell.out-active { border-color: var(--emerald); box-shadow: 0 0 12px rgba(52,211,153,0.55); background: rgba(52,211,153,0.22); }
+  .cell.kern { background: rgba(167,139,250,0.18); border-color: var(--violet); color: #ede9fe; }
+
+  /* RNN / Token chips */
+  .token-row { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0; }
+  .tok {
+    padding: 6px 11px;
+    border-radius: 8px;
+    background: var(--code-bg);
+    border: 1px solid var(--card-border);
+    font-family: 'Cascadia Code', monospace;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .tok.active { background: rgba(56,189,248,0.22); border-color: var(--cyan); color: #fff; transform: scale(1.06); }
+  .tok.past { border-color: var(--emerald); color: var(--emerald); }
+  .tok.masked { opacity: 0.35; border-style: dashed; }
+
+  /* Attention matrix */
+  .attn-grid { display: grid; gap: 3px; margin-top: 8px; }
+  .attn-cell {
+    height: 36px;
+    display: flex; align-items: center; justify-content: center;
+    border-radius: 5px;
+    font-family: 'Cascadia Code', monospace;
+    font-size: 0.74rem;
+    font-weight: 600;
+    border: 1px solid #1f2b4a;
+  }
+  .svg-box {
+    background: #090e1c;
+    border: 1px solid #1f2d4f;
+    border-radius: 10px;
+    padding: 12px;
+    margin: 10px 0;
+    overflow-x: auto;
+  }
+  .svg-box svg { display: block; margin: 0 auto; max-width: 100%; height: auto; }
+  .fig-img {
+    width: 100%;
+    border-radius: 10px;
+    border: 1px solid var(--card-border);
+    margin-top: 10px;
+    background: #fff;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div class="brand">
+      <h1>Project 5 Interactive AI Lab — CS188 Machine Learning</h1>
+      <p>Học trực quan Mạng Nơ-ron, Hàm mất mát, Backpropagation, Perceptron, MLP, RNN, CNN, Attention &amp; Character-GPT</p>
+    </div>
+    <nav class="tabs" id="mainTabs">
+      <button class="active" data-tab="core">1. Nền tảng Neural Net</button>
+      <button data-tab="mlp">2. Q1 Perceptron &amp; Q2–Q3 MLP</button>
+      <button data-tab="rnncnn">3. Q4 RNN &amp; Q5 CNN</button>
+      <button data-tab="gpt">4. Q6 Attention &amp; Q7 CharGPT</button>
+      <button data-tab="ext">5. Phần Mở Rộng (G, H, H2, I)</button>
+    </nav>
+  </div>
+</header>
+
+<main>
+
+<!-- ==================== TAB 1: NEURAL NETWORKS CORE ==================== -->
+<section class="tab-panel active" id="tab-core">
+  <h2 class="section-title">1. Cấu Tạo Nơ-ron Nhân Tạo &amp; Hàm Kích Hoạt <span class="badge b-cyan">Lý thuyết + Minh họa trực quan</span></h2>
+
+  <!-- SVG 1: Artificial Neuron Diagram -->
+  <div class="card" style="margin-bottom:18px;">
+    <h3>Hình minh họa 1 — Bên trong 1 Nơ-ron Nhân Tạo &amp; Lớp Tuyến Tính <code>Linear(d, m)</code></h3>
+    <p>Mỗi nơ-ron thực hiện đúng 2 việc: <b>(1) Tổng có trọng số + bias</b> <code>z = w₁x₁ + w₂x₂ + w₃x₃ + b</code> (biến đổi affine), rồi <b>(2) Đưa qua hàm kích hoạt phi tuyến</b> <code>a = g(z)</code>. Xếp song song <code>m</code> nơ-ron ta được 1 lớp <code>Linear(d, m)</code> có <code>d×m + m</code> tham số.</p>
+    <div class="svg-box">
+      <svg viewBox="0 0 880 210" width="880" height="210" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <marker id="arrC" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,1 L10,5 L0,9 z" fill="#38bdf8"/></marker>
+          <marker id="arrV" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,1 L10,5 L0,9 z" fill="#a78bfa"/></marker>
+          <marker id="arrE" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,1 L10,5 L0,9 z" fill="#34d399"/></marker>
+          <marker id="arrA" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,1 L10,5 L0,9 z" fill="#fbbf24"/></marker>
+        </defs>
+        <!-- Inputs -->
+        <circle cx="70" cy="45" r="24" fill="#132242" stroke="#38bdf8" stroke-width="2"/><text x="70" y="50" text-anchor="middle" fill="#e6edf7" font-family="Consolas" font-size="14" font-weight="bold">x₁</text>
+        <circle cx="70" cy="105" r="24" fill="#132242" stroke="#38bdf8" stroke-width="2"/><text x="70" y="110" text-anchor="middle" fill="#e6edf7" font-family="Consolas" font-size="14" font-weight="bold">x₂</text>
+        <circle cx="70" cy="165" r="24" fill="#132242" stroke="#38bdf8" stroke-width="2"/><text x="70" y="170" text-anchor="middle" fill="#e6edf7" font-family="Consolas" font-size="14" font-weight="bold">x₃</text>
+        <!-- Bias -->
+        <rect x="275" y="10" width="90" height="32" rx="8" fill="#2a2210" stroke="#fbbf24" stroke-width="1.8"/><text x="320" y="31" text-anchor="middle" fill="#fbbf24" font-family="Consolas" font-size="13" font-weight="bold">Bias (+b)</text>
+        <line x1="320" y1="42" x2="320" y2="70" stroke="#fbbf24" stroke-width="2" marker-end="url(#arrA)"/>
+        <!-- Weight lines -->
+        <line x1="94" y1="45" x2="275" y2="95" stroke="#38bdf8" stroke-width="2" marker-end="url(#arrC)"/>
+        <text x="175" y="60" fill="#fbbf24" font-family="Consolas" font-size="13" font-weight="bold">× w₁</text>
+        <line x1="94" y1="105" x2="275" y2="105" stroke="#38bdf8" stroke-width="2" marker-end="url(#arrC)"/>
+        <text x="175" y="100" fill="#fbbf24" font-family="Consolas" font-size="13" font-weight="bold">× w₂</text>
+        <line x1="94" y1="165" x2="275" y2="115" stroke="#38bdf8" stroke-width="2" marker-end="url(#arrC)"/>
+        <text x="175" y="156" fill="#fbbf24" font-family="Consolas" font-size="13" font-weight="bold">× w₃</text>
+        <!-- Sum node -->
+        <circle cx="320" cy="105" r="34" fill="#1e1b4b" stroke="#a78bfa" stroke-width="2.5"/>
+        <text x="320" y="102" text-anchor="middle" fill="#fff" font-family="Segoe UI" font-size="18" font-weight="bold">Σ</text>
+        <text x="320" y="122" text-anchor="middle" fill="#c4b5fd" font-family="Consolas" font-size="11">z = w·x + b</text>
+        <!-- Arrow to Activation -->
+        <line x1="354" y1="105" x2="460" y2="105" stroke="#a78bfa" stroke-width="2.2" marker-end="url(#arrV)"/>
+        <text x="407" y="96" text-anchor="middle" fill="#93a4c3" font-family="Consolas" font-size="12">z (tuyến tính)</text>
+        <!-- Activation Box -->
+        <rect x="466" y="68" width="165" height="74" rx="12" fill="#0f2922" stroke="#34d399" stroke-width="2.4"/>
+        <text x="548" y="96" text-anchor="middle" fill="#34d399" font-family="Segoe UI" font-size="14" font-weight="bold">Hàm kích hoạt g(z)</text>
+        <text x="548" y="117" text-anchor="middle" fill="#a7f3d0" font-family="Consolas" font-size="12">ReLU / Sigmoid / Tanh</text>
+        <text x="548" y="133" text-anchor="middle" fill="#6ee7b7" font-family="Segoe UI" font-size="10">(Tạo tính phi tuyến!)</text>
+        <!-- Output -->
+        <line x1="631" y1="105" x2="730" y2="105" stroke="#34d399" stroke-width="2.2" marker-end="url(#arrE)"/>
+        <rect x="736" y="75" width="122" height="60" rx="12" fill="#132242" stroke="#38bdf8" stroke-width="2"/>
+        <text x="797" y="102" text-anchor="middle" fill="#fff" font-family="Consolas" font-size="14" font-weight="bold">a = g(z)</text>
+        <text x="797" y="121" text-anchor="middle" fill="#93a4c3" font-family="Segoe UI" font-size="11">Đầu ra nơ-ron</text>
+      </svg>
+    </div>
+  </div>
+
+  <div class="grid-2">
+    <!-- Activation Explorer -->
+    <div class="card">
+      <h3>A. Trình Khám Phá Hàm Kích Hoạt (Activation Functions)</h3>
+      <p>Nếu không có hàm kích hoạt phi tuyến, 100 lớp <code>Linear</code> xếp chồng vẫn chỉ là 1 đường thẳng: <code>W₂(W₁x + b₁) + b₂ = W'x + b'</code>. Kéo thanh trượt <b>z</b> để xem giá trị hàm <b>g(z)</b> và đạo hàm <b>g'(z)</b>:</p>
+      <div class="controls">
+        <select id="actSelect">
+          <option value="relu">ReLU: max(0, z) — Dùng ở Q2, Q3, Q4, Q5, GPT</option>
+          <option value="sigmoid">Sigmoid: 1 / (1 + e⁻ᶻ) — Slide 14_neural network</option>
+          <option value="tanh">Tanh: (eᶻ − e⁻ᶻ)/(eᶻ + e⁻ᶻ)</option>
+        </select>
+      </div>
+      <div class="slider-row">
+        <span>Đầu vào <code>z</code></span>
+        <input type="range" id="actZ" min="-5" max="5" step="0.1" value="1.2" />
+        <strong id="actZVal">1.2</strong>
+      </div>
+      <canvas id="actCanvas" width="520" height="220"></canvas>
+      <div class="stat-strip">
+        <div class="stat-box"><div class="lbl">g(z)</div><div class="val" id="actOut">1.200</div></div>
+        <div class="stat-box"><div class="lbl">Đạo hàm g'(z)</div><div class="val" id="actGrad" style="color:var(--emerald)">1.000</div></div>
+        <div class="stat-box"><div class="lbl">Trạng thái Gradient</div><div class="val" id="actNote" style="font-size:0.88rem;color:var(--amber)">Khỏe mạnh</div></div>
+      </div>
+      <div class="callout" id="actExplain">
+        <b>ReLU</b> có đạo hàm luôn bằng <code>1</code> khi <code>z &gt; 0</code>, không bị thu nhỏ dần về 0 như Sigmoid (tối đa chỉ 0.25), giúp mạng sâu học rất nhanh!
+      </div>
+    </div>
+
+    <!-- Loss Function Explorer -->
+    <div class="card">
+      <h3>B. Phòng Thí Nghiệm Hàm Mất Mát: Softmax + Cross-Entropy</h3>
+      <p>Trong Q3, Q4, Q5, Q7, mô hình xuất <b>raw logits</b> <code>z</code> (chưa qua Softmax) đưa thẳng vào <code>F.cross_entropy(z, y)</code>. Hãy chỉnh 3 logits và đổi nhãn thật <b>y</b> để xem <b>Loss = −ln(p<sub>c</sub>)</b> và đạo hàm cực đẹp <b>∂L/∂z<sub>k</sub> = p<sub>k</sub> − y<sub>k</sub></b>:</p>
+      <div class="controls">
+        <span style="font-size:0.86rem;color:var(--muted)">Nhãn thật (True class):</span>
+        <button class="btn btn-secondary cls-btn" data-cls="0">Lớp 0</button>
+        <button class="btn btn-secondary cls-btn" data-cls="1">Lớp 1</button>
+        <button class="btn btn-secondary cls-btn" data-cls="2">Lớp 2</button>
+      </div>
+      <div class="slider-row"><span>Logit <code>z₀</code></span><input type="range" id="z0" min="-3" max="5" step="0.1" value="2.0" /><strong id="z0v">2.0</strong></div>
+      <div class="slider-row"><span>Logit <code>z₁</code></span><input type="range" id="z1" min="-3" max="5" step="0.1" value="1.0" /><strong id="z1v">1.0</strong></div>
+      <div class="slider-row"><span>Logit <code>z₂</code></span><input type="range" id="z2" min="-3" max="5" step="0.1" value="0.1" /><strong id="z2v">0.1</strong></div>
+      <canvas id="ceCanvas" width="520" height="175"></canvas>
+      <div class="stat-strip">
+        <div class="stat-box"><div class="lbl">Cross-Entropy Loss</div><div class="val" id="ceLoss" style="color:var(--rose)">0.417</div></div>
+        <div class="stat-box"><div class="lbl">Xác suất lớp đúng p_c</div><div class="val" id="cePc" style="color:var(--emerald)">65.9%</div></div>
+        <div class="stat-box"><div class="lbl">Grad lớp đúng (p_c - 1)</div><div class="val" id="ceGc" style="color:var(--amber)">-0.341</div></div>
+      </div>
+      <div class="warn">
+        <b>Quy tắc PyTorch:</b> Không bao giờ gắn <code>softmax</code> ở cuối model phân loại trước <code>cross_entropy</code>, vì PyTorch đã gộp sẵn <code>LogSoftmax + NLLLoss</code> bằng <i>Log-Sum-Exp trick</i> để chống tràn số!
+      </div>
+    </div>
+  </div>
+
+  <!-- Backpropagation interactive stepper -->
+  <h2 class="section-title">2. Sơ Đồ Đồ Thị Autograd &amp; Mô Phỏng Backpropagation <span class="badge b-emerald">Tính tay + Đồ thị 2 chiều</span></h2>
+  <div class="card" style="margin-bottom:18px;">
+    <h3>Hình minh họa 2 — Đồ Thị Tính Toán 2 Chiều (Forward xanh dương &amp; Backward đứt nét hồng)</h3>
+    <p>Trong pha <b>Forward</b>, PyTorch tính từ trái sang phải và <b>lưu giữ các giá trị trung gian</b> (<code>x, z₁, h, ŷ</code>) trong RAM. Trong pha <b>Backward</b> (<code>loss.backward()</code>), Chain Rule truyền tín hiệu lỗi đi ngược từ phải sang trái để tính <code>.grad</code> cho mọi trọng số.</p>
+    <div class="svg-box">
+      <svg viewBox="0 0 920 200" width="920" height="200" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <marker id="fArr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,1 L10,5 L0,9 z" fill="#38bdf8"/></marker>
+          <marker id="bArr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,1 L10,5 L0,9 z" fill="#fb7185"/></marker>
+        </defs>
+        <!-- Nodes -->
+        <rect x="16" y="55" width="92" height="54" rx="10" fill="#132242" stroke="#38bdf8" stroke-width="2"/><text x="62" y="79" text-anchor="middle" fill="#fff" font-family="Consolas" font-size="13" font-weight="bold">x = 2.0</text><text x="62" y="97" text-anchor="middle" fill="#93a4c3" font-size="10">Đầu vào</text>
+        <rect x="165" y="55" width="128" height="54" rx="10" fill="#1e1b4b" stroke="#a78bfa" stroke-width="2"/><text x="229" y="79" text-anchor="middle" fill="#fff" font-family="Consolas" font-size="13" font-weight="bold">z₁ = w₁x + b₁</text><text x="229" y="97" text-anchor="middle" fill="#c4b5fd" font-size="10">Lớp Linear 1</text>
+        <rect x="350" y="55" width="118" height="54" rx="10" fill="#0f2922" stroke="#34d399" stroke-width="2"/><text x="409" y="79" text-anchor="middle" fill="#fff" font-family="Consolas" font-size="13" font-weight="bold">h = ReLU(z₁)</text><text x="409" y="97" text-anchor="middle" fill="#6ee7b7" font-size="10">Kích hoạt</text>
+        <rect x="525" y="55" width="130" height="54" rx="10" fill="#1e1b4b" stroke="#a78bfa" stroke-width="2"/><text x="590" y="79" text-anchor="middle" fill="#fff" font-family="Consolas" font-size="13" font-weight="bold">ŷ = w₂h + b₂</text><text x="590" y="97" text-anchor="middle" fill="#c4b5fd" font-size="10">Lớp Linear 2</text>
+        <rect x="715" y="55" width="185" height="54" rx="10" fill="#311020" stroke="#fb7185" stroke-width="2.2"/><text x="807" y="79" text-anchor="middle" fill="#fda4af" font-family="Consolas" font-size="13" font-weight="bold">L = (ŷ − y)²</text><text x="807" y="97" text-anchor="middle" fill="#fecdd3" font-size="10">MSE Loss (y = 1.0)</text>
+        <!-- Forward arrows (top) -->
+        <line x1="108" y1="72" x2="159" y2="72" stroke="#38bdf8" stroke-width="2.2" marker-end="url(#fArr)"/>
+        <line x1="293" y1="72" x2="344" y2="72" stroke="#38bdf8" stroke-width="2.2" marker-end="url(#fArr)"/>
+        <line x1="468" y1="72" x2="519" y2="72" stroke="#38bdf8" stroke-width="2.2" marker-end="url(#fArr)"/>
+        <line x1="655" y1="72" x2="709" y2="72" stroke="#38bdf8" stroke-width="2.2" marker-end="url(#fArr)"/>
+        <text x="460" y="34" text-anchor="middle" fill="#38bdf8" font-family="Segoe UI" font-size="12" font-weight="bold">━━━▶  PHA 1: FORWARD PASS (Tính dự đoán &amp; lưu kích hoạt vào RAM)  ━━━▶</text>
+        <!-- Backward arrows (bottom) -->
+        <line x1="715" y1="138" x2="656" y2="138" stroke="#fb7185" stroke-width="2.2" stroke-dasharray="5,4" marker-end="url(#bArr)"/>
+        <text x="686" y="156" text-anchor="middle" fill="#fda4af" font-family="Consolas" font-size="11">∂L/∂ŷ</text>
+        <line x1="525" y1="138" x2="469" y2="138" stroke="#fb7185" stroke-width="2.2" stroke-dasharray="5,4" marker-end="url(#bArr)"/>
+        <text x="497" y="156" text-anchor="middle" fill="#fda4af" font-family="Consolas" font-size="11">∂L/∂h</text>
+        <line x1="350" y1="138" x2="294" y2="138" stroke="#fb7185" stroke-width="2.2" stroke-dasharray="5,4" marker-end="url(#bArr)"/>
+        <text x="322" y="156" text-anchor="middle" fill="#fda4af" font-family="Consolas" font-size="11">∂L/∂z₁</text>
+        <line x1="229" y1="109" x2="229" y2="138" stroke="#fb7185" stroke-width="1.8" stroke-dasharray="4,3"/>
+        <text x="229" y="156" text-anchor="middle" fill="#fbbf24" font-family="Consolas" font-size="11" font-weight="bold">w₁.grad</text>
+        <line x1="590" y1="109" x2="590" y2="138" stroke="#fb7185" stroke-width="1.8" stroke-dasharray="4,3"/>
+        <text x="590" y="156" text-anchor="middle" fill="#fbbf24" font-family="Consolas" font-size="11" font-weight="bold">w₂.grad</text>
+        <text x="460" y="186" text-anchor="middle" fill="#fb7185" font-family="Segoe UI" font-size="12" font-weight="bold">◀- - -  PHA 2: BACKWARD PASS (Chain Rule lan truyền ngược đạo hàm)  - - -◀</text>
+      </svg>
+    </div>
+
+    <div class="grid-2" style="margin-top:14px;">
+      <div>
+        <h3>Mạng 2 tầng: <code>x=2.0 → [w₁, b₁] → ReLU → [w₂, b₂] → ŷ</code> (nhãn <code>y=1.0</code>, MSE)</h3>
+        <p>Bấm nút <b>Chạy 1 bước Gradient Descent</b> để quan sát Forward Pass → Chain Rule Backward → Cập nhật trọng số <code>θ ← θ − η·∇L</code> làm <b>Loss tụt tức thì</b>:</p>
+        <div class="slider-row"><span><code>w₁</code></span><input type="range" id="bpW1" min="-2" max="2" step="0.05" value="0.5" /><strong id="bpW1v">0.50</strong></div>
+        <div class="slider-row"><span><code>w₂</code></span><input type="range" id="bpW2" min="-2" max="2" step="0.05" value="-1.5" /><strong id="bpW2v">-1.50</strong></div>
+        <div class="slider-row"><span>Learning rate <code>η</code></span><input type="range" id="bpLr" min="0.01" max="0.2" step="0.01" value="0.05" /><strong id="bpLrv">0.05</strong></div>
+        <div class="controls">
+          <button class="btn btn-emerald" id="bpStepBtn">▶ Chạy 1 bước Gradient Descent</button>
+          <button class="btn btn-secondary" id="bpResetBtn">↺ Khởi tạo lại (w₁=0.5, w₂=-1.5)</button>
+        </div>
+        <div class="formula" id="bpLog"></div>
+      </div>
+      <div>
+        <h3>Nhịp 5 bước kinh điển của PyTorch &amp; Tối ưu hóa Adam</h3>
+<pre><code><span class="cm"># Chu trình huấn luyện dùng xuyên suốt Q2, Q3, Q4, Q5</span>
+optimizer = optim.<span class="fn">Adam</span>(model.<span class="fn">parameters</span>(), lr=<span class="num">0.001</span>)
+<span class="kw">for</span> batch <span class="kw">in</span> dataloader:
+    optimizer.<span class="fn">zero_grad</span>()       <span class="cm"># 1. Xóa .grad cũ (tránh cộng dồn!)</span>
+    y_pred = <span class="fn">model</span>(batch[<span class="num">'x'</span>])  <span class="cm"># 2. Forward pass + dựng đồ thị Autograd</span>
+    loss = <span class="fn">loss_fn</span>(y_pred, y)   <span class="cm"># 3. Tính sai số scalar (MSE / CrossEntropy)</span>
+    loss.<span class="fn">backward</span>()             <span class="cm"># 4. Chain Rule đi ngược đồ thị → .grad</span>
+    optimizer.<span class="fn">step</span>()            <span class="cm"># 5. Adam cập nhật w (Momentum + RMSProp)</span></code></pre>
+        <p><span class="highlight">Tại sao dùng Adam?</span> Kết hợp <b>Momentum</b> (quán tính bậc 1 <code>m_t</code> băng qua vùng phẳng) + <b>RMSProp</b> (tự chỉnh bước nhảy theo từng trọng số bằng bậc 2 <code>v_t</code>) + hiệu chỉnh thiên lệch khởi tạo.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Interactive Optimizer Race + Overfitting SVG -->
+  <h2 class="section-title">3. Cuộc Đua Tối Ưu Hóa (SGD vs Adam) &amp; Hiện Tượng Overfitting / Early Stopping <span class="badge b-violet">Trực quan hóa hội tụ</span></h2>
+  <div class="grid-2">
+    <div class="card">
+      <h3>Hình minh họa 3 — Cuộc Đua SGD vs Adam Trên Thung Lũng Hẹp <code>L(w₁, w₂) = 0.08w₁² + 2.2w₂²</code></h3>
+      <p>Thung lũng dốc đứng theo trục dọc <code>w₂</code> nhưng thoải theo trục ngang <code>w₁</code>. Bấm chạy để xem <b>SGD thuần dao động zíc-zắc dữ dội</b>, còn <b>Adam tự hãm phanh trục dọc &amp; tăng tốc trục ngang</b> lao thẳng vào tâm <code>(0,0)</code>!</p>
+      <canvas id="optCanvas" width="520" height="225"></canvas>
+      <div class="controls">
+        <button class="btn btn-emerald" id="optRunBtn">▶ Chạy cuộc đua SGD vs Adam</button>
+        <button class="btn btn-secondary" id="optResetBtn">↺ Đặt lại điểm xuất phát</button>
+      </div>
+      <div class="stat-strip">
+        <div class="stat-box"><div class="lbl">Bước (Step)</div><div class="val" id="optStep">0</div></div>
+        <div class="stat-box"><div class="lbl">Loss SGD (đỏ)</div><div class="val" id="optLossSgd" style="color:var(--rose)">—</div></div>
+        <div class="stat-box"><div class="lbl">Loss Adam (xanh)</div><div class="val" id="optLossAdam" style="color:var(--emerald)">—</div></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>Hình minh họa 4 — Underfitting, Điểm Vàng Early Stopping &amp; Overfitting</h3>
+      <p>Đây là lý do Q3 (<code>val≥0.978</code>), Q4 (<code>val≥0.85</code>), Q5 (<code>val≥0.88</code>) đều dùng <b>Early Stopping</b> trên tập Validation thay vì train mãi cho tới khi <code>train_loss = 0</code>:</p>
+      <div class="svg-box">
+        <svg viewBox="0 0 500 225" width="500" height="225" xmlns="http://www.w3.org/2000/svg">
+          <!-- Regions -->
+          <rect x="48" y="18" width="115" height="170" fill="rgba(56,189,248,0.06)"/>
+          <rect x="163" y="18" width="115" height="170" fill="rgba(52,211,153,0.10)"/>
+          <rect x="278" y="18" width="195" height="170" fill="rgba(251,113,133,0.08)"/>
+          <!-- Axes -->
+          <line x1="48" y1="188" x2="478" y2="188" stroke="#64748b" stroke-width="1.5"/>
+          <line x1="48" y1="18" x2="48" y2="188" stroke="#64748b" stroke-width="1.5"/>
+          <text x="260" y="212" text-anchor="middle" fill="#93a4c3" font-size="12">Số Epoch huấn luyện →</text>
+          <text x="18" y="105" text-anchor="middle" fill="#93a4c3" font-size="12" transform="rotate(-90 18 105)">Loss (Sai số)</text>
+          <!-- Train Loss curve -->
+          <path d="M 55 34 Q 140 130, 240 155 T 465 178" fill="none" stroke="#38bdf8" stroke-width="3"/>
+          <text x="415" y="170" fill="#38bdf8" font-family="Consolas" font-size="11" font-weight="bold">Train Loss</text>
+          <!-- Val Loss curve -->
+          <path d="M 55 44 Q 145 128, 225 132 T 340 105 T 465 56" fill="none" stroke="#fb7185" stroke-width="3"/>
+          <text x="405" y="48" fill="#fb7185" font-family="Consolas" font-size="11" font-weight="bold">Val Loss</text>
+          <!-- Early stopping vertical line -->
+          <line x1="225" y1="18" x2="225" y2="188" stroke="#34d399" stroke-width="2" stroke-dasharray="5,4"/>
+          <circle cx="225" cy="132" r="5.5" fill="#34d399"/>
+          <!-- Labels -->
+          <text x="105" y="34" text-anchor="middle" fill="#38bdf8" font-size="11" font-weight="bold">Underfitting</text>
+          <text x="220" y="34" text-anchor="middle" fill="#34d399" font-size="11" font-weight="bold">★ Early Stopping</text>
+          <text x="375" y="34" text-anchor="middle" fill="#fb7185" font-size="11" font-weight="bold">Overfitting (Học vẹt!)</text>
+        </svg>
+      </div>
+      <ul>
+        <li><span class="highlight">Underfitting:</span> Cả Train &amp; Val Loss đều cao — mạng chưa học đủ.</li>
+        <li><span class="highlight">Early Stopping:</span> Dừng ngay tại đáy Val Loss để đạt khái quát hóa tốt nhất.</li>
+        <li><span class="highlight">Overfitting:</span> Train Loss giảm sát 0 nhưng Val Loss tăng ngược (học thuộc nhiễu).</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== TAB 2: Q1 PERCEPTRON & Q2-Q3 MLP ==================== -->
+<section class="tab-panel" id="tab-mlp">
+  <h2 class="section-title">Q1 Perceptron (5 điểm) &amp; Q2–Q3 MLP (10 điểm) <span class="badge b-violet">Trực quan hóa học tuyến tính &amp; phi tuyến</span></h2>
+
+  <div class="grid-2">
+    <!-- Q1 Perceptron Live Training -->
+    <div class="card">
+      <h3>Q1 — Perceptron Nhị Phân: <code>w ← w + y · x</code></h3>
+      <p>Dữ liệu khả tách tuyến tính (xanh <code>y=+1</code>, đỏ <code>y=-1</code>). Mỗi khi đoán sai điểm nào, đường phân tách <code>w₁x₁ + w₂x₂ + b = 0</code> lập tức xoay về phía đúng. Bấm để xem hội tụ:</p>
+      <canvas id="percCanvas" width="520" height="270"></canvas>
+      <div class="controls">
+        <button class="btn" id="percStep">▶ Cập nhật 1 mẫu sai</button>
+        <button class="btn btn-emerald" id="percRun">⚡ Chạy tới hội tụ 100%</button>
+        <button class="btn btn-secondary" id="percReset">↺ Reset w = [1, 1, 1]</button>
+      </div>
+      <div class="stat-strip">
+        <div class="stat-box"><div class="lbl">Số lần cập nhật</div><div class="val" id="percSteps">0</div></div>
+        <div class="stat-box"><div class="lbl">Độ chính xác</div><div class="val" id="percAcc" style="color:var(--emerald)">--%</div></div>
+        <div class="stat-box"><div class="lbl">Trọng số w</div><div class="val" id="percW" style="font-size:0.85rem">[1, 1, 1]</div></div>
+      </div>
+<pre><code><span class="kw">with</span> <span class="fn">no_grad</span>():  <span class="cm"># Bắt buộc! Tránh lỗi sửa in-place trên Parameter</span>
+    <span class="kw">if</span> model.<span class="fn">get_prediction</span>(x) != y.<span class="fn">item</span>():
+        model.w += y * x</code></pre>
+    </div>
+
+    <!-- XOR Space Warping -->
+    <div class="card">
+      <h3>Cách MLP giải bài toán XOR — Sơ Đồ Mạng 2-2-1 &amp; "Uốn Cong Không Gian"</h3>
+      <div class="svg-box" style="padding:8px;">
+        <svg viewBox="0 0 480 135" width="480" height="135" xmlns="http://www.w3.org/2000/svg">
+          <!-- Input -->
+          <circle cx="52" cy="40" r="18" fill="#132242" stroke="#38bdf8" stroke-width="2"/><text x="52" y="45" text-anchor="middle" fill="#fff" font-family="Consolas" font-size="13">x₁</text>
+          <circle cx="52" cy="98" r="18" fill="#132242" stroke="#38bdf8" stroke-width="2"/><text x="52" y="103" text-anchor="middle" fill="#fff" font-family="Consolas" font-size="13">x₂</text>
+          <!-- Edges to hidden -->
+          <line x1="70" y1="40" x2="195" y2="40" stroke="#64748b" stroke-width="1.6"/>
+          <line x1="70" y1="40" x2="195" y2="98" stroke="#64748b" stroke-width="1.6"/>
+          <line x1="70" y1="98" x2="195" y2="40" stroke="#64748b" stroke-width="1.6"/>
+          <line x1="70" y1="98" x2="195" y2="98" stroke="#64748b" stroke-width="1.6"/>
+          <!-- Hidden -->
+          <rect x="195" y="20" width="112" height="40" rx="10" fill="#1e1b4b" stroke="#a78bfa" stroke-width="2"/>
+          <text x="251" y="37" text-anchor="middle" fill="#fff" font-family="Consolas" font-size="12" font-weight="bold">h₁ = OR</text>
+          <text x="251" y="52" text-anchor="middle" fill="#c4b5fd" font-family="Consolas" font-size="10">x₁+x₂−0.5 ≥ 0</text>
+          <rect x="195" y="78" width="112" height="40" rx="10" fill="#1e1b4b" stroke="#a78bfa" stroke-width="2"/>
+          <text x="251" y="95" text-anchor="middle" fill="#fff" font-family="Consolas" font-size="12" font-weight="bold">h₂ = AND</text>
+          <text x="251" y="110" text-anchor="middle" fill="#c4b5fd" font-family="Consolas" font-size="10">x₁+x₂−1.5 ≥ 0</text>
+          <!-- Edges to output -->
+          <line x1="307" y1="40" x2="386" y2="66" stroke="#34d399" stroke-width="2"/><text x="348" y="45" fill="#34d399" font-family="Consolas" font-size="11">+1</text>
+          <line x1="307" y1="98" x2="386" y2="72" stroke="#fb7185" stroke-width="2"/><text x="348" y="98" fill="#fb7185" font-family="Consolas" font-size="11">−1</text>
+          <!-- Output -->
+          <rect x="386" y="44" width="84" height="48" rx="12" fill="#0f2922" stroke="#34d399" stroke-width="2.2"/>
+          <text x="428" y="65" text-anchor="middle" fill="#fff" font-family="Consolas" font-size="12" font-weight="bold">XOR</text>
+          <text x="428" y="81" text-anchor="middle" fill="#6ee7b7" font-family="Consolas" font-size="10">h₁−h₂ &gt; 0.5</text>
+        </svg>
+      </div>
+      <p>Kéo thanh trượt để xem 2 nơ-ron tầng ẩn <code>(h₁, h₂)</code> kéo 2 điểm xanh <code>(0,1), (1,0)</code> chập về cùng tọa độ <code>(1,0)</code>:</p>
+      <div class="slider-row">
+        <span>Mức biến đổi</span>
+        <input type="range" id="xorMorph" min="0" max="1" step="0.02" value="0" />
+        <strong id="xorMorphVal">0%</strong>
+      </div>
+      <canvas id="xorCanvas" width="520" height="270"></canvas>
+      <div class="controls">
+        <button class="btn btn-secondary" id="xorBtn0">Không gian gốc (x₁, x₂)</button>
+        <button class="btn btn-emerald" id="xorBtn1">Không gian ẩn (h₁=OR, h₂=AND)</button>
+      </div>
+      <div class="callout">
+        <b>Bản chất mọi MLP (Q2, Q3):</b> Các tầng ẩn uốn cong không gian đầu vào phi tuyến thành không gian mới <b>khả tách tuyến tính</b> để lớp <code>Linear</code> cuối cùng cắt bằng 1 siêu phẳng duy nhất!
+      </div>
+    </div>
+  </div>
+
+  <!-- Q2 sin(x) Piecewise ReLU Approximator -->
+  <h2 class="section-title">Q2 Hồi Quy <code>sin(x)</code> &amp; Q3 Phân Loại MNIST <code>784 → 256 → 128 → 10</code></h2>
+  <div class="grid-2">
+    <div class="card">
+      <h3>Q2 — Universal Approximation: Ghép Khớp Gãy ReLU Ôm Sát <code>sin(x)</code></h3>
+      <p>Mỗi nơ-ron ReLU tạo 1 "khớp gãy" (hinge) tại <code>x = −bᵢ/wᵢ</code>. Kéo số lượng nơ-ron ẩn để xem đường gấp khúc bám sát <code>sin(x)</code> trên <code>[−2π, 2π]</code> (ngưỡng đạt chuẩn: <code>MSE ≤ 0.02</code>, code dừng tại <code>&lt; 0.002</code>):</p>
+      <div class="slider-row">
+        <span>Số khớp ReLU</span>
+        <input type="range" id="sinN" min="3" max="40" step="1" value="6" />
+        <strong id="sinNv">6</strong>
+      </div>
+      <canvas id="sinCanvas" width="520" height="230"></canvas>
+      <div class="stat-strip">
+        <div class="stat-box"><div class="lbl">MSE xấp xỉ</div><div class="val" id="sinMse" style="color:var(--amber)">0.000</div></div>
+        <div class="stat-box"><div class="lbl">Kiến trúc Q2</div><div class="val" style="font-size:0.86rem">1 → 128 → 128 → 1</div></div>
+        <div class="stat-box"><div class="lbl">Tổng tham số</div><div class="val">16,897</div></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>Q3 — Kiến Trúc Hình Phễu MNIST (`DigitClassificationModel`)</h3>
+      <div class="svg-box" style="padding:10px;">
+        <svg viewBox="0 0 500 140" width="500" height="140" xmlns="http://www.w3.org/2000/svg">
+          <rect x="8" y="34" width="66" height="66" rx="8" fill="#0f172a" stroke="#38bdf8" stroke-width="2"/>
+          <text x="41" y="64" text-anchor="middle" fill="#38bdf8" font-family="Consolas" font-size="26" font-weight="bold">8</text>
+          <text x="41" y="88" text-anchor="middle" fill="#93a4c3" font-size="10">28×28</text>
+          <text x="41" y="118" text-anchor="middle" fill="#93a4c3" font-family="Consolas" font-size="10">Flatten 784</text>
+          <line x1="74" y1="67" x2="122" y2="67" stroke="#64748b" stroke-width="2"/>
+          <text x="98" y="58" text-anchor="middle" fill="#fbbf24" font-family="Consolas" font-size="9">200,960</text>
+          <rect x="122" y="18" width="94" height="98" rx="10" fill="#1e1b4b" stroke="#a78bfa" stroke-width="2"/>
+          <text x="169" y="54" text-anchor="middle" fill="#fff" font-family="Consolas" font-size="12" font-weight="bold">Linear 1</text>
+          <text x="169" y="72" text-anchor="middle" fill="#c4b5fd" font-family="Consolas" font-size="11">256 + ReLU</text>
+          <text x="169" y="92" text-anchor="middle" fill="#93a4c3" font-size="10">Dò nét bút</text>
+          <line x1="216" y1="67" x2="264" y2="67" stroke="#64748b" stroke-width="2"/>
+          <text x="240" y="58" text-anchor="middle" fill="#fbbf24" font-family="Consolas" font-size="9">32,896</text>
+          <rect x="264" y="28" width="94" height="78" rx="10" fill="#1e1b4b" stroke="#a78bfa" stroke-width="2"/>
+          <text x="311" y="58" text-anchor="middle" fill="#fff" font-family="Consolas" font-size="12" font-weight="bold">Linear 2</text>
+          <text x="311" y="75" text-anchor="middle" fill="#c4b5fd" font-family="Consolas" font-size="11">128 + ReLU</text>
+          <text x="311" y="93" text-anchor="middle" fill="#93a4c3" font-size="10">Ghép hình khối</text>
+          <line x1="358" y1="67" x2="404" y2="67" stroke="#34d399" stroke-width="2"/>
+          <text x="381" y="58" text-anchor="middle" fill="#fbbf24" font-family="Consolas" font-size="9">1,290</text>
+          <rect x="404" y="38" width="88" height="58" rx="10" fill="#0f2922" stroke="#34d399" stroke-width="2.2"/>
+          <text x="448" y="63" text-anchor="middle" fill="#fff" font-family="Consolas" font-size="12" font-weight="bold">10 Logits</text>
+          <text x="448" y="81" text-anchor="middle" fill="#6ee7b7" font-family="Consolas" font-size="10">Chữ số 0..9</text>
+        </svg>
+      </div>
+      <p>Ảnh xám <code>28×28</code> duỗi thành vector <code>784</code> chiều, đi qua kiến trúc hình phễu nén đặc trưng từ nét bút → bộ phận chữ số → 10 raw logits:</p>
+<pre><code><span class="kw">class</span> <span class="fn">DigitClassificationModel</span>(Module):
+    <span class="kw">def</span> <span class="fn">__init__</span>(self):
+        self.layer1 = <span class="fn">Linear</span>(<span class="num">784</span>, <span class="num">256</span>)  <span class="cm"># 200,960 tham số (dò nét bút)</span>
+        self.layer2 = <span class="fn">Linear</span>(<span class="num">256</span>, <span class="num">128</span>)  <span class="cm">#  32,896 tham số (ghép hình khối)</span>
+        self.layer3 = <span class="fn">Linear</span>(<span class="num">128</span>, <span class="num">10</span>)   <span class="cm">#   1,290 tham số (10 raw logits)</span>
+
+    <span class="kw">def</span> <span class="fn">forward</span>(self, x):
+        x = <span class="fn">relu</span>(self.layer1(x))
+        x = <span class="fn">relu</span>(self.layer2(x))
+        <span class="kw">return</span> self.layer3(x)  <span class="cm"># Không softmax!</span></code></pre>
+      <ul>
+        <li><span class="highlight">Dữ liệu:</span> 60.000 train / 5.000 dev (<code>0::2</code>) / 5.000 test (<code>1::2</code>).</li>
+        <li><span class="highlight">Huấn luyện:</span> <code>batch_size=128</code>, <code>Adam(lr=0.001)</code>, Early Stopping khi <code>val_acc ≥ 0.978</code> (autograder yêu cầu test <code>≥ 0.97</code>).</li>
+        <li><span class="highlight">Tổng tham số:</span> <b>235,146</b> tham số học được.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== TAB 3: Q4 RNN & Q5 CNN ==================== -->
+<section class="tab-panel" id="tab-rnncnn">
+  <h2 class="section-title">Q4 RNN Nhận Diện Ngôn Ngữ (5 điểm) &amp; Q5 Tích Chập 2D (3 điểm) <span class="badge b-emerald">Weight Sharing theo Thời gian &amp; Không gian</span></h2>
+
+  <!-- Q4 RNN Stepper -->
+  <div class="card" style="margin-bottom:18px;">
+    <h3>Q4 — RNN (`LanguageIDModel`): Sơ Đồ Mở Cuộn Theo Thời Gian &amp; Phép <code>movedim</code></h3>
+    <div class="svg-box">
+      <svg viewBox="0 0 880 185" width="880" height="185" xmlns="http://www.w3.org/2000/svg">
+        <!-- movedim badge -->
+        <rect x="14" y="12" width="235" height="32" rx="8" fill="#2a2210" stroke="#fbbf24" stroke-width="1.6"/>
+        <text x="131" y="33" text-anchor="middle" fill="#fbbf24" font-family="Consolas" font-size="11" font-weight="bold">movedim(1,0): (B,L,47) → (L,B,47)</text>
+        <!-- Step 0 -->
+        <rect x="30" y="132" width="90" height="36" rx="8" fill="#132242" stroke="#38bdf8" stroke-width="1.8"/><text x="75" y="155" text-anchor="middle" fill="#fff" font-family="Consolas" font-size="12">xs[0] 'm'</text>
+        <line x1="75" y1="132" x2="75" y2="100" stroke="#38bdf8" stroke-width="2"/>
+        <rect x="20" y="58" width="110" height="42" rx="10" fill="#1e1b4b" stroke="#a78bfa" stroke-width="2"/><text x="75" y="77" text-anchor="middle" fill="#fff" font-family="Consolas" font-size="12" font-weight="bold">h₀ (B,256)</text><text x="75" y="92" text-anchor="middle" fill="#c4b5fd" font-size="10">relu(Wx·x₀)</text>
+        <!-- Arrow h0 -> h1 -->
+        <line x1="130" y1="79" x2="195" y2="79" stroke="#34d399" stroke-width="2.2"/><text x="162" y="70" text-anchor="middle" fill="#34d399" font-family="Consolas" font-size="10">Wh (chung)</text>
+        <!-- Step 1 -->
+        <rect x="205" y="132" width="90" height="36" rx="8" fill="#132242" stroke="#38bdf8" stroke-width="1.8"/><text x="250" y="155" text-anchor="middle" fill="#fff" font-family="Consolas" font-size="12">xs[1] 'a'</text>
+        <line x1="250" y1="132" x2="250" y2="100" stroke="#38bdf8" stroke-width="2"/>
+        <rect x="195" y="58" width="110" height="42" rx="10" fill="#1e1b4b" stroke="#a78bfa" stroke-width="2"/><text x="250" y="77" text-anchor="middle" fill="#fff" font-family="Consolas" font-size="12" font-weight="bold">h₁ (B,256)</text><text x="250" y="92" text-anchor="middle" fill="#c4b5fd" font-size="10">Wx·x₁ + Wh·h₀</text>
+        <!-- Arrow h1 -> dots -->
+        <line x1="305" y1="79" x2="365" y2="79" stroke="#34d399" stroke-width="2.2" stroke-dasharray="4,3"/>
+        <text x="392" y="84" text-anchor="middle" fill="#93a4c3" font-size="22" font-weight="bold">…</text>
+        <line x1="420" y1="79" x2="480" y2="79" stroke="#34d399" stroke-width="2.2" stroke-dasharray="4,3"/>
+        <!-- Step L-1 -->
+        <rect x="490" y="132" width="110" height="36" rx="8" fill="#132242" stroke="#38bdf8" stroke-width="1.8"/><text x="545" y="155" text-anchor="middle" fill="#fff" font-family="Consolas" font-size="12">xs[L−1] 'e'</text>
+        <line x1="545" y1="132" x2="545" y2="100" stroke="#38bdf8" stroke-width="2"/>
+        <rect x="480" y="58" width="130" height="42" rx="10" fill="#1e1b4b" stroke="#a78bfa" stroke-width="2"/><text x="545" y="77" text-anchor="middle" fill="#fff" font-family="Consolas" font-size="12" font-weight="bold">h_{L−1} (B,256)</text><text x="545" y="92" text-anchor="middle" fill="#c4b5fd" font-size="10">Nén thông tin cả từ</text>
+        <!-- Arrow to output -->
+        <line x1="610" y1="79" x2="685" y2="79" stroke="#fbbf24" stroke-width="2.2"/><text x="647" y="70" text-anchor="middle" fill="#fbbf24" font-family="Consolas" font-size="10">out_layer</text>
+        <rect x="688" y="52" width="175" height="54" rx="12" fill="#0f2922" stroke="#34d399" stroke-width="2.2"/>
+        <text x="775" y="76" text-anchor="middle" fill="#fff" font-family="Consolas" font-size="12" font-weight="bold">5 Logits (B, 5)</text>
+        <text x="775" y="94" text-anchor="middle" fill="#6ee7b7" font-size="10">EN / ES / FI / NL / PL</text>
+      </svg>
+    </div>
+    <p>Vì độ dài từ <code>L</code> thay đổi tùy ý, RNN dùng chung <code>x_layer(47→256)</code> và <code>h_layer(256→256)</code> tại mọi bước. Nhấn <b>Bước tiếp theo</b> để xem trạng thái trí nhớ <code>h_t</code> cập nhật qua từng ký tự:</p>
+    <div class="controls">
+      <select id="rnnWordSel">
+        <option value="machine|English">machine (English)</option>
+        <option value="espanol|Spanish">espanol (Spanish)</option>
+        <option value="suomi|Finnish">suomi (Finnish)</option>
+        <option value="nederland|Dutch">nederland (Dutch)</option>
+        <option value="polski|Polish">polski (Polish)</option>
+      </select>
+      <button class="btn" id="rnnStepBtn">▶ Đọc ký tự tiếp theo</button>
+      <button class="btn btn-secondary" id="rnnResetBtn">↺ Bắt đầu lại</button>
+    </div>
+    <div class="token-row" id="rnnTokens"></div>
+    <div class="formula" id="rnnFormula"></div>
+    <div class="grid-2" style="margin-top:12px;">
+      <div>
+<pre><code><span class="cm"># models.py — LanguageIDModel.forward</span>
+h = <span class="fn">relu</span>(self.x_layer(xs[<span class="num">0</span>]))           <span class="cm"># Bước t=0: chưa có h_{-1}</span>
+<span class="kw">for</span> x <span class="kw">in</span> xs[<span class="num">1</span>:]:                         <span class="cm"># Bước t=1..L-1: tái sử dụng trọng số</span>
+    h = <span class="fn">relu</span>(self.x_layer(x) + self.h_layer(h))
+<span class="kw">return</span> self.out_layer(h)                <span class="cm"># Chỉ lấy h_{L-1} chiếu ra 5 ngôn ngữ</span></code></pre>
+      </div>
+      <div>
+        <div class="warn" style="margin-top:10px;">
+          <b>Bẫy kinh điển của Q4 (`train.py:120`):</b><br />
+          <code>DataLoader</code> trả về <code>batch['x']</code> có shape <b><code>(B, L, 47)</code></b>, nhưng vòng <code>for x in xs[1:]</code> duyệt theo trục 0 nên bắt buộc phải đảo chiều:<br />
+          <code>x = movedim(batch['x'], 1, 0)</code> &rarr; <b><code>(L, B, 47)</code></b>!
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Q5 Interactive 2D Convolution -->
+  <div class="card">
+    <h3>Q5 — Tích Chập 2D (`Convolve`) &amp; Kiến Trúc Toàn Phần `DigitConvolutionalModel`</h3>
+    <div class="svg-box">
+      <svg viewBox="0 0 880 120" width="880" height="120" xmlns="http://www.w3.org/2000/svg">
+        <rect x="12" y="28" width="102" height="60" rx="10" fill="#132242" stroke="#38bdf8" stroke-width="2"/><text x="63" y="55" text-anchor="middle" fill="#fff" font-family="Consolas" font-size="12" font-weight="bold">(B, 784)</text><text x="63" y="73" text-anchor="middle" fill="#93a4c3" font-size="10">reshape(B,28,28)</text>
+        <line x1="114" y1="58" x2="152" y2="58" stroke="#64748b" stroke-width="2"/>
+        <rect x="152" y="22" width="155" height="72" rx="10" fill="#2a2210" stroke="#fbbf24" stroke-width="2"/><text x="229" y="48" text-anchor="middle" fill="#fbbf24" font-family="Consolas" font-size="12" font-weight="bold">Convolve(3×3)</text><text x="229" y="66" text-anchor="middle" fill="#fef3c7" font-family="Consolas" font-size="11">→ (B, 26, 26)</text><text x="229" y="83" text-anchor="middle" fill="#fcd34d" font-size="10">Chỉ 9 vòng lặp kernel!</text>
+        <line x1="307" y1="58" x2="345" y2="58" stroke="#64748b" stroke-width="2"/>
+        <rect x="345" y="28" width="120" height="60" rx="10" fill="#132242" stroke="#38bdf8" stroke-width="1.8"/><text x="405" y="55" text-anchor="middle" fill="#fff" font-family="Consolas" font-size="12" font-weight="bold">flatten(1)</text><text x="405" y="73" text-anchor="middle" fill="#93a4c3" font-family="Consolas" font-size="11">(B, 676)</text>
+        <line x1="465" y1="58" x2="503" y2="58" stroke="#64748b" stroke-width="2"/>
+        <rect x="503" y="28" width="145" height="60" rx="10" fill="#1e1b4b" stroke="#a78bfa" stroke-width="2"/><text x="575" y="55" text-anchor="middle" fill="#fff" font-family="Consolas" font-size="12" font-weight="bold">Linear(676→128)</text><text x="575" y="73" text-anchor="middle" fill="#c4b5fd" font-family="Consolas" font-size="11">+ ReLU</text>
+        <line x1="648" y1="58" x2="686" y2="58" stroke="#34d399" stroke-width="2"/>
+        <rect x="686" y="28" width="175" height="60" rx="10" fill="#0f2922" stroke="#34d399" stroke-width="2.2"/><text x="773" y="55" text-anchor="middle" fill="#fff" font-family="Consolas" font-size="12" font-weight="bold">Linear(128→10)</text><text x="773" y="73" text-anchor="middle" fill="#6ee7b7" font-size="10">Raw logits (200 train imgs)</text>
+      </svg>
+    </div>
+    <p>Bấm vào các ô ảnh <code>5×5</code> để đổi giá trị (0/1), chọn bộ lọc <code>3×3</code>, rồi bấm <b>Trượt cửa sổ tiếp</b> để xem cách tính từng ô đầu ra <code>3×3</code> (<code>H_out = H − kh + 1 = 5 − 3 + 1 = 3</code>):</p>
+    <div class="controls">
+      <select id="kernPreset">
+        <option value="vEdge">Bộ lọc Cạnh Dọc (Vertical Edge)</option>
+        <option value="hEdge">Bộ lọc Cạnh Ngang (Horizontal Edge)</option>
+        <option value="sharpen">Làm Nét (Sharpen)</option>
+        <option value="box">Làm Mờ (Box Sum)</option>
+      </select>
+      <button class="btn btn-amber" id="convNextBtn">▶ Trượt vị trí tiếp theo</button>
+      <button class="btn btn-emerald" id="convAutoBtn">⚡ Tự động trượt</button>
+    </div>
+
+    <div class="conv-wrap">
+      <div>
+        <div style="text-align:center;font-size:0.82rem;color:var(--muted);margin-bottom:5px;">Ảnh đầu vào 5×5 (bấm để đổi 0/1)</div>
+        <div class="matrix-grid" id="convInput" style="grid-template-columns:repeat(5,44px);"></div>
+      </div>
+      <div style="align-self:center;font-size:1.5rem;color:var(--violet);font-weight:700;">∗</div>
+      <div>
+        <div style="text-align:center;font-size:0.82rem;color:var(--muted);margin-bottom:5px;">Kernel 3×3</div>
+        <div class="matrix-grid" id="convKernel" style="grid-template-columns:repeat(3,44px);"></div>
+      </div>
+      <div style="align-self:center;font-size:1.5rem;color:var(--emerald);font-weight:700;">=</div>
+      <div>
+        <div style="text-align:center;font-size:0.82rem;color:var(--muted);margin-bottom:5px;">Đầu ra 3×3</div>
+        <div class="matrix-grid" id="convOutput" style="grid-template-columns:repeat(3,44px);"></div>
+      </div>
+    </div>
+    <div class="formula" id="convCalc"></div>
+
+    <div class="grid-2" style="margin-top:12px;">
+      <div>
+        <p><span class="highlight">Cách Ngây Thơ (Naive — chậm 6,106× ở 256×256):</span> Lặp theo từng pixel đầu ra <code>(r, c)</code> &rarr; <b>64,516 vòng Python</b>!</p>
+<pre><code><span class="kw">for</span> i <span class="kw">in</span> <span class="fn">range</span>(out_h):
+    <span class="kw">for</span> j <span class="kw">in</span> <span class="fn">range</span>(out_w):
+        out[i, j] = <span class="fn">tensordot</span>(inp[i:i+kh, j:j+kw], w, dims=<span class="num">2</span>)</code></pre>
+      </div>
+      <div>
+        <p><span class="highlight">Cách Vector Hóa (`models.Convolve` Q5):</span> Đảo vòng lặp theo kernel <code>(i, j)</code> &rarr; <b>chỉ 9 vòng Python</b> cho mọi cỡ ảnh!</p>
+<pre><code><span class="kw">for</span> i <span class="kw">in</span> <span class="fn">range</span>(kh):
+    <span class="kw">for</span> j <span class="kw">in</span> <span class="fn">range</span>(kw):
+        Out = Out + inp[i:i+out_h, j:j+out_w] * w[i, j]</code></pre>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== TAB 4: Q6 ATTENTION & Q7 CHARGPT ==================== -->
+<section class="tab-panel" id="tab-gpt">
+  <h2 class="section-title">Q6 Causal Self-Attention (2 điểm) &amp; Q7 Character-GPT (0 điểm) <span class="badge b-amber">Trái tim của LLM hiện đại</span></h2>
+
+  <!-- SVG 9: Attention Architecture -->
+  <div class="card" style="margin-bottom:18px;">
+    <h3>Hình minh họa — Luồng Dữ Liệu Scaled Dot-Product Causal Self-Attention (<code>models.Attention</code>)</h3>
+    <div class="svg-box">
+      <svg viewBox="0 0 920 175" width="920" height="175" xmlns="http://www.w3.org/2000/svg">
+        <rect x="10" y="60" width="96" height="54" rx="10" fill="#132242" stroke="#38bdf8" stroke-width="2"/><text x="58" y="84" text-anchor="middle" fill="#fff" font-family="Consolas" font-size="12" font-weight="bold">X (B,T,C)</text><text x="58" y="102" text-anchor="middle" fill="#93a4c3" font-size="10">Đầu vào chuỗi</text>
+        <!-- 3 projections -->
+        <line x1="106" y1="87" x2="152" y2="32" stroke="#38bdf8" stroke-width="1.8"/>
+        <line x1="106" y1="87" x2="152" y2="87" stroke="#a78bfa" stroke-width="1.8"/>
+        <line x1="106" y1="87" x2="152" y2="142" stroke="#34d399" stroke-width="1.8"/>
+        <rect x="152" y="14" width="112" height="36" rx="8" fill="#132242" stroke="#38bdf8" stroke-width="1.8"/><text x="208" y="37" text-anchor="middle" fill="#38bdf8" font-family="Consolas" font-size="12" font-weight="bold">Q = q_layer(X)</text>
+        <rect x="152" y="69" width="112" height="36" rx="8" fill="#1e1b4b" stroke="#a78bfa" stroke-width="1.8"/><text x="208" y="92" text-anchor="middle" fill="#c4b5fd" font-family="Consolas" font-size="12" font-weight="bold">K = k_layer(X)</text>
+        <rect x="152" y="124" width="112" height="36" rx="8" fill="#0f2922" stroke="#34d399" stroke-width="1.8"/><text x="208" y="147" text-anchor="middle" fill="#6ee7b7" font-family="Consolas" font-size="12" font-weight="bold">V = v_layer(X)</text>
+        <!-- QK^T / sqrt(C) -->
+        <line x1="264" y1="32" x2="314" y2="56" stroke="#38bdf8" stroke-width="1.8"/>
+        <line x1="264" y1="87" x2="314" y2="66" stroke="#a78bfa" stroke-width="1.8"/>
+        <rect x="314" y="34" width="136" height="54" rx="10" fill="#1e1b4b" stroke="#a78bfa" stroke-width="2"/><text x="382" y="58" text-anchor="middle" fill="#fff" font-family="Consolas" font-size="12" font-weight="bold">Q·Kᵀ / √C</text><text x="382" y="76" text-anchor="middle" fill="#c4b5fd" font-family="Consolas" font-size="10">M (B, T, T)</text>
+        <!-- Causal Mask -->
+        <line x1="450" y1="61" x2="486" y2="61" stroke="#fbbf24" stroke-width="2"/>
+        <rect x="486" y="34" width="134" height="54" rx="10" fill="#2a2210" stroke="#fbbf24" stroke-width="2"/><text x="553" y="57" text-anchor="middle" fill="#fbbf24" font-family="Consolas" font-size="12" font-weight="bold">Causal Mask</text><text x="553" y="75" text-anchor="middle" fill="#fef3c7" font-size="10">Che j&gt;i bằng −∞</text>
+        <!-- Softmax -->
+        <line x1="620" y1="61" x2="656" y2="61" stroke="#fb7185" stroke-width="2"/>
+        <rect x="656" y="34" width="108" height="54" rx="10" fill="#311020" stroke="#fb7185" stroke-width="2"/><text x="710" y="57" text-anchor="middle" fill="#fda4af" font-family="Consolas" font-size="12" font-weight="bold">Softmax</text><text x="710" y="75" text-anchor="middle" fill="#fecdd3" font-family="Consolas" font-size="10">dim=-1 (B,T,T)</text>
+        <!-- Multiply with V -->
+        <line x1="764" y1="61" x2="800" y2="85" stroke="#fb7185" stroke-width="2"/>
+        <path d="M 264 142 L 772 142 L 800 105" fill="none" stroke="#34d399" stroke-width="2"/>
+        <rect x="800" y="66" width="110" height="56" rx="12" fill="#0f2922" stroke="#34d399" stroke-width="2.4"/><text x="855" y="90" text-anchor="middle" fill="#fff" font-family="Consolas" font-size="12" font-weight="bold">Out = W·V</text><text x="855" y="108" text-anchor="middle" fill="#6ee7b7" font-family="Consolas" font-size="10">(B, T, C)</text>
+      </svg>
+    </div>
+  </div>
+
+  <div class="grid-2">
+    <!-- Q6 Causal Attention Interactive Matrix -->
+    <div class="card">
+      <h3>Q6 — Trực Quan Hóa Ma Trận Causal Self-Attention</h3>
+      <p>Nhập một chuỗi ngắn (tối đa 8 ký tự), sau đó <b>bấm vào bất kỳ token hàng t nào</b> để xem nó đang "chú ý" tới các token quá khứ <code>j ≤ t</code> với trọng số Softmax ra sao (mọi token tương lai <code>j &gt; t</code> bị che bằng <code>−∞ → 0.00</code>):</p>
+      <div class="controls">
+        <input type="text" id="attnText" value="Pacman!" maxlength="8" style="width:160px;" />
+        <button class="btn" id="attnRandBtn">🎲 Trọng số Q, K mới</button>
+      </div>
+      <div class="token-row" id="attnTokRow"></div>
+      <div id="attnMatrixWrap"></div>
+      <div class="formula" id="attnInfo"></div>
+    </div>
+
+    <!-- Q6 Code & Broadcast Anatomy -->
+    <div class="card">
+      <h3>Giải Phẫu Code `models.Attention` &amp; Chi Tiết `[0]`</h3>
+<pre><code><span class="cm"># models.py (dòng 324–332)</span>
+B, T, C = input.<span class="fn">size</span>()
+q = self.<span class="fn">q_layer</span>(input)  <span class="cm"># (B, T, C)</span>
+k = self.<span class="fn">k_layer</span>(input)  <span class="cm"># (B, T, C)</span>
+v = self.<span class="fn">v_layer</span>(input)  <span class="cm"># (B, T, C)</span>
+M = <span class="fn">matmul</span>(q, <span class="fn">movedim</span>(k, <span class="num">1</span>, <span class="num">2</span>)) / (self.layer_size ** <span class="num">0.5</span>)
+M = M.<span class="fn">masked_fill</span>(self.mask[:, :, :T, :T] == <span class="num">0</span>, <span class="fn">float</span>(<span class="num">'-inf'</span>))[<span class="num">0</span>]
+<span class="kw">return</span> <span class="fn">matmul</span>(<span class="fn">softmax</span>(M, dim=<span class="num">-1</span>), v)</code></pre>
+      <ul>
+        <li><span class="highlight">Tại sao chia <code>√C</code>?</span> Phương sai tích vô hướng <code>q·k</code> tăng tỷ lệ với <code>C</code>; chia <code>√C</code> giữ phương sai = 1 để Softmax không bão hòa làm triệt tiêu gradient.</li>
+        <li><span class="highlight">Bí mật của dấu <code>[0]</code> (đã kiểm chứng bằng PyTorch):</span> <code>M</code> có shape <code>(B, T, T)</code>, <code>mask</code> có shape <code>(1, 1, T, T)</code>. Broadcasting tạo ra <code>(1, B, T, T)</code>, nên <code>[0]</code> chỉ cắt đúng chiều singleton đầu tiên để trả về <code>(B, T, T)</code>, <b>vẫn giữ riêng ma trận cho từng mẫu trong batch!</b></li>
+      </ul>
+      <div class="callout">
+        <b>So với RNN:</b> Mọi cặp token <code>(i, j)</code> kết nối trực tiếp trong <b>1 bước nhảy O(1)</b> và tính song song toàn bộ chuỗi <code>T</code>, nhưng đánh đổi bằng chi phí bậc hai <b>O(T²)</b>.
+      </div>
+    </div>
+  </div>
+
+  <!-- Q7 Character-GPT Interactive Simulator -->
+  <h2 class="section-title">Q7 — `gpt_model.py` &amp; `chargpt.py` (Chuyển thể từ `minGPT` của Andrej Karpathy)</h2>
+  <div class="card">
+    <h3>Hình minh họa — Kiến Trúc Toàn Phần `Character_GPT` &amp; 6 Bước Trong `Transformer_Block` (có Residual `+` &amp; `LayerNorm`)</h3>
+    <div class="svg-box" style="margin-bottom:14px;">
+      <svg viewBox="0 0 920 165" width="920" height="165" xmlns="http://www.w3.org/2000/svg">
+        <!-- Input + Embed -->
+        <rect x="10" y="56" width="96" height="52" rx="10" fill="#132242" stroke="#38bdf8" stroke-width="2"/><text x="58" y="79" text-anchor="middle" fill="#fff" font-family="Consolas" font-size="11" font-weight="bold">Embedding</text><text x="58" y="96" text-anchor="middle" fill="#93a4c3" font-family="Consolas" font-size="10">(B,10,100)</text>
+        <line x1="106" y1="82" x2="146" y2="82" stroke="#38bdf8" stroke-width="2"/>
+        <!-- Transformer Block Box -->
+        <rect x="146" y="14" width="520" height="136" rx="14" fill="rgba(167,139,250,0.08)" stroke="#a78bfa" stroke-width="2" stroke-dasharray="6,4"/>
+        <text x="406" y="32" text-anchor="middle" fill="#c4b5fd" font-family="Segoe UI" font-size="11" font-weight="bold">Transformer_Block × 6 tầng (nn.ModuleList)</text>
+        <!-- Step 1: Attention -->
+        <rect x="166" y="58" width="94" height="48" rx="8" fill="#2a2210" stroke="#fbbf24" stroke-width="2"/><text x="213" y="80" text-anchor="middle" fill="#fbbf24" font-family="Consolas" font-size="11" font-weight="bold">1. Attention</text><text x="213" y="96" text-anchor="middle" fill="#fef3c7" font-size="10">(Q6)</text>
+        <!-- Residual 1 -->
+        <path d="M 154 82 L 154 44 L 288 44 L 288 68" fill="none" stroke="#34d399" stroke-width="1.8"/>
+        <line x1="260" y1="82" x2="274" y2="82" stroke="#fbbf24" stroke-width="2"/>
+        <circle cx="288" cy="82" r="14" fill="#0f2922" stroke="#34d399" stroke-width="2"/><text x="288" y="87" text-anchor="middle" fill="#34d399" font-size="16" font-weight="bold">+</text>
+        <text x="288" y="114" text-anchor="middle" fill="#6ee7b7" font-size="9">2. Residual</text>
+        <!-- Norm 1 -->
+        <line x1="302" y1="82" x2="326" y2="82" stroke="#34d399" stroke-width="2"/>
+        <rect x="326" y="60" width="84" height="44" rx="8" fill="#132242" stroke="#38bdf8" stroke-width="1.8"/><text x="368" y="86" text-anchor="middle" fill="#fff" font-family="Consolas" font-size="11" font-weight="bold">3. Norm₁</text>
+        <!-- Linear + ReLU -->
+        <line x1="410" y1="82" x2="438" y2="82" stroke="#38bdf8" stroke-width="2"/>
+        <rect x="438" y="58" width="98" height="48" rx="8" fill="#1e1b4b" stroke="#a78bfa" stroke-width="2"/><text x="487" y="80" text-anchor="middle" fill="#fff" font-family="Consolas" font-size="11" font-weight="bold">4. Linear</text><text x="487" y="96" text-anchor="middle" fill="#c4b5fd" font-size="10">+ ReLU</text>
+        <!-- Residual 2 -->
+        <path d="M 424 82 L 424 44 L 560 44 L 560 68" fill="none" stroke="#34d399" stroke-width="1.8"/>
+        <line x1="536" y1="82" x2="546" y2="82" stroke="#a78bfa" stroke-width="2"/>
+        <circle cx="560" cy="82" r="14" fill="#0f2922" stroke="#34d399" stroke-width="2"/><text x="560" y="87" text-anchor="middle" fill="#34d399" font-size="16" font-weight="bold">+</text>
+        <text x="560" y="114" text-anchor="middle" fill="#6ee7b7" font-size="9">5. Residual</text>
+        <!-- Norm 2 -->
+        <line x1="574" y1="82" x2="594" y2="82" stroke="#34d399" stroke-width="2"/>
+        <rect x="594" y="60" width="60" height="44" rx="8" fill="#132242" stroke="#38bdf8" stroke-width="1.8"/><text x="624" y="86" text-anchor="middle" fill="#fff" font-family="Consolas" font-size="11" font-weight="bold">6. N₂</text>
+        <!-- Final Norm + Linear -->
+        <line x1="654" y1="82" x2="692" y2="82" stroke="#38bdf8" stroke-width="2"/>
+        <rect x="692" y="56" width="82" height="52" rx="10" fill="#132242" stroke="#38bdf8" stroke-width="1.8"/><text x="733" y="86" text-anchor="middle" fill="#fff" font-family="Consolas" font-size="11" font-weight="bold">Final Norm</text>
+        <line x1="774" y1="82" x2="800" y2="82" stroke="#34d399" stroke-width="2"/>
+        <rect x="800" y="52" width="110" height="60" rx="12" fill="#0f2922" stroke="#34d399" stroke-width="2.2"/><text x="855" y="78" text-anchor="middle" fill="#fff" font-family="Consolas" font-size="11" font-weight="bold">Output Logits</text><text x="855" y="96" text-anchor="middle" fill="#6ee7b7" font-family="Consolas" font-size="10">(B, 10, V)</text>
+      </svg>
+    </div>
+    <div class="grid-2">
+      <div>
+        <h3>1. Kiến trúc <code>Character_GPT</code> &amp; 6 bước trong <code>Transformer_Block</code></h3>
+<pre><code><span class="cm"># gpt_model.py — 6 bước chính xác theo đề CS188</span>
+x = self.<span class="fn">norm_1</span>(x + self.<span class="fn">attn_block</span>(x))           <span class="cm"># 1→2→3: Attention + Residual + LayerNorm</span>
+x = self.<span class="fn">norm_2</span>(x + F.<span class="fn">relu</span>(self.<span class="fn">linear_1</span>(x)))     <span class="cm"># 4→5→6: Linear+ReLU + Residual + LayerNorm</span></code></pre>
+        <p><span class="highlight">Luồng Tensor trong <code>chargpt.py</code> (B=500, T=10, C=100, 6 tầng):</span></p>
+        <div class="formula">
+          (500, 10) --embed--&gt; (500, 10, 100) --6×Block--&gt; (500, 10, 100) --norm+linear--&gt; logits (500, 10, V)<br />
+          get_loss(): view(-1, V) = (5000, V) vs target (5000,) --&gt; F.cross_entropy
+        </div>
+        <p><span class="highlight">Kỹ thuật dịch phải 1 ký tự (`CharDataset`):</span> Cắt <code>chunk</code> dài <code>block_size + 1 = 11</code>:</p>
+        <div class="formula">
+          x = "Pacman eat" (0..9) &nbsp;|&nbsp; y = "acman eats" (1..10) &nbsp;→ 1 mẫu học đồng thời 10 dự đoán!
+        </div>
+      </div>
+
+      <div>
+        <h3>2. Mô Phỏng Sinh Tự Hồi Quy <code>model.generate(idx, max_new_tokens)</code></h3>
+        <p>Bấm <b>Sinh thêm 1 ký tự</b> để xem cửa sổ trượt <code>idx[:, -10:]</code> (khung vàng), phân phối <code>softmax(logits[:, -1, :])</code> và lấy mẫu <code>torch.multinomial</code> hoạt động trực tiếp:</p>
+        <div class="controls">
+          <button class="btn btn-emerald" id="gptGenBtn">▶ Sinh thêm 1 ký tự</button>
+          <button class="btn btn-secondary" id="gptResetBtn">↺ Reset Prompt "Pacman"</button>
+        </div>
+        <div style="background:var(--code-bg);border:1px solid var(--card-border);border-radius:10px;padding:12px;font-family:'Cascadia Code',monospace;font-size:1.02rem;word-break:break-all;" id="gptStream"></div>
+        <div class="stat-strip">
+          <div class="stat-box"><div class="lbl">Độ dài chuỗi</div><div class="val" id="gptLen">6</div></div>
+          <div class="stat-box"><div class="lbl">Cửa sổ cắt [-10:]</div><div class="val" id="gptWin" style="font-size:0.88rem;color:var(--amber)">"Pacman"</div></div>
+          <div class="stat-box"><div class="lbl">Ký tự vừa chọn</div><div class="val" id="gptPicked" style="color:var(--emerald)">—</div></div>
+        </div>
+        <div class="formula" id="gptProbs">Nhấn "Sinh thêm 1 ký tự" để xem Top-4 xác suất Softmax và kết quả lấy mẫu multinomial.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== TAB 5: EXTENSIONS (G, H, H2, I) ==================== -->
+<section class="tab-panel" id="tab-ext">
+  <h2 class="section-title">Phần Mở Rộng (`experiments/exp_ml.py`): Đo Chuẩn Đơn Luồng, Warm-up &amp; Median 15 Lần <span class="badge b-rose">Số liệu thực nghiệm từ CSV</span></h2>
+
+  <div class="grid-2">
+    <div class="card">
+      <h3>Thí nghiệm G — Tích chập 2D: <code>Naive</code> vs <code>models.Convolve</code> vs <code>F.conv2d</code></h3>
+      <p>Đo với <code>torch.set_num_threads(1)</code>, 3 warm-up, median 15 lần (<code>ml_convolve_scaling.csv</code>):</p>
+      <table>
+        <thead><tr><th>Ảnh</th><th>Kernel</th><th>Naive (ms)</th><th>Convolve (ms)</th><th>F.conv2d (ms)</th><th>Speedup</th><th>Vec / F.conv2d</th></tr></thead>
+        <tbody>
+          <tr><td>28×28</td><td>3×3</td><td>36.293</td><td>0.2400</td><td>0.0327</td><td><b>151.2×</b></td><td>7.34×</td></tr>
+          <tr><td>64×64</td><td>3×3</td><td>208.008</td><td>0.2841</td><td>0.0444</td><td><b>732.2×</b></td><td>6.40×</td></tr>
+          <tr><td>128×128</td><td>3×3</td><td>930.960</td><td>0.3505</td><td>0.0782</td><td><b>2,656.1×</b></td><td>4.48×</td></tr>
+          <tr><td><b>256×256</b></td><td><b>3×3</b></td><td>3,601.531</td><td><b>0.5898</b></td><td>0.4213</td><td><b style="color:var(--emerald)">6,106.4×</b></td><td><b style="color:var(--cyan)">1.40×</b></td></tr>
+          <tr><td><b>256×256</b></td><td><b>5×5</b></td><td>3,897.420</td><td><b>1.6733</b></td><td>1.3101</td><td><b>2,329.2×</b></td><td><b style="color:var(--cyan)">1.28×</b></td></tr>
+          <tr><td>256×256</td><td>7×7</td><td>3,283.187</td><td>2.9247</td><td>1.5059</td><td><b>1,122.6×</b></td><td>1.94×</td></tr>
+        </tbody>
+      </table>
+      <div class="callout">Trên ảnh lớn <code>256×256</code>, cài đặt Python Q5 chỉ còn chậm hơn C++ <code>F.conv2d</code> khoảng <b>1.28× – 1.40×</b>!</div>
+    </div>
+
+    <div class="card">
+      <h3>Thí nghiệm H — Quy mô O(T²) &amp; Bộ Nhớ Autograd Thực Tế (<code>B=8, C=64</code>)</h3>
+      <p>Hạch toán đủ 7 tensor lưu cho Backward (<code>Q, K, V, M_raw, M_masked, W_attn, out</code>):</p>
+      <table>
+        <thead><tr><th>T</th><th>Matrix (B·T²·4B)</th><th>TotalActKB (C=64)</th><th>FW+BW (ms)</th><th>Throughput (tok/s)</th></tr></thead>
+        <tbody>
+          <tr><td>16</td><td>8.0 KB</td><td>152.0 KB</td><td>1.102</td><td>116,121</td></tr>
+          <tr><td>64</td><td>128.0 KB</td><td>896.0 KB</td><td>2.355</td><td><b style="color:var(--emerald)">217,428 (đỉnh)</b></td></tr>
+          <tr><td>128</td><td>512.0 KB</td><td>2,560.0 KB</td><td>5.214</td><td>196,402</td></tr>
+          <tr><td>256</td><td>2,048.0 KB</td><td>8,192.0 KB</td><td>20.042</td><td>102,187</td></tr>
+          <tr><td><b>512</b></td><td>8,192.0 KB</td><td><b style="color:var(--rose)">28,672.0 KB (3.5×)</b></td><td>58.197</td><td><b style="color:var(--amber)">70,381 (tụt &gt;3×)</b></td></tr>
+        </tbody>
+      </table>
+      <div class="warn">Hồi quy log-log (<code>summarize.py</code>): <code>FW+BW Time (T≥64) ~ T^1.58 (R²=0.991)</code> và <code>TotalAct ~ T^1.51 (R²=0.994)</code> — giải thích vì sao LLM thực tế cần <b>FlashAttention</b>!</div>
+    </div>
+  </div>
+
+  <div class="grid-2" style="margin-top:18px;">
+    <div class="card">
+      <h3>Thí nghiệm H2 — `CharAttentionLM` (Q6) vs `Bigram-MLP`</h3>
+      <p>Huấn luyện trên mã nguồn Python dự án (<code>vocab_size=92</code>, <code>block_size=32</code>, 12 epochs):</p>
+      <table>
+        <thead><tr><th>Mô hình</th><th>Ep 1 Val Acc</th><th>Ep 12 Val Loss</th><th>Ep 12 Perplexity</th><th>Ep 12 Val Acc</th></tr></thead>
+        <tbody>
+          <tr><td><b>Attention-CharLM (Q6)</b></td><td>35.02%</td><td><b>2.1852</b></td><td><b style="color:var(--emerald)">8.89</b></td><td><b style="color:var(--emerald)">44.73%</b></td></tr>
+          <tr><td>Bigram-MLP (No Attn)</td><td>37.40%</td><td>2.2740</td><td>9.72</td><td>40.57%</td></tr>
+        </tbody>
+      </table>
+      <p style="margin-top:8px;">Nhờ cửa sổ chú ý 32 ký tự + <code>pos_emb</code>, mô hình Q6 học được cú pháp Python (<code>def</code>, <code>self.</code>, thụt lề), vượt <code>Bigram-MLP</code> <b>+4.16%</b> accuracy và giảm Perplexity từ 9.72 xuống 8.89.</p>
+    </div>
+
+    <div class="card">
+      <h3>Thí nghiệm I — Kết Nối Project 2 ↔ Project 5: Học Bắt Chước trên `MegaCity 31×21`</h3>
+      <p>Dùng <code>AlphaBeta-d2</code> làm Giáo viên sinh 1,139 mẫu; đánh giá 8 seeds đối đầu 3 <code>DirectionalGhost</code>:</p>
+      <table>
+        <thead><tr><th>Tác tử</th><th>Val Acc</th><th>Score ± Std</th><th>Food %</th><th>ms/move</th><th>Tốc độ</th></tr></thead>
+        <tbody>
+          <tr><td><b>Teacher: AlphaBeta-d2</b></td><td>100.0%</td><td><b>+939.2 ± 440.7</b></td><td><b>66.13%</b></td><td>15.545</td><td>1.0×</td></tr>
+          <tr><td><b>Imitation-MLP (Q3)</b></td><td><b>86.40%</b></td><td>-221.9 ± 195.7</td><td>27.56%</td><td><b>0.751</b></td><td><b style="color:var(--cyan)">20.7×</b></td></tr>
+          <tr><td><b>Imitation-CNN (Q5)</b></td><td>85.53%</td><td>-344.1 ± 169.6</td><td>14.85%</td><td>1.317</td><td><b>11.8×</b></td></tr>
+        </tbody>
+      </table>
+      <div class="warn">
+        <b>Bài học Covariate Shift:</b> Dù dự đoán tĩnh đúng <b>86.4%</b> và nhanh hơn <b>20.7×</b>, khi tự điều khiển vòng kín lỗi nhỏ tích tụ theo <b>O(εT²)</b> đẩy Pacman vào vùng trạng thái lạ — đó là lý do cần <b>Học Tăng Cường (Project 3)</b> hoặc <b>DAgger</b>!
+      </div>
+    </div>
+  </div>
+
+  <!-- Interactive Charts + Imitation Learning Pipeline SVG -->
+  <div class="card" style="margin-top:18px;">
+    <h3>Hình minh họa — Cầu Nối Project 2 ↔ Project 5 ↔ Project 3 (Thí nghiệm I: Imitation Learning &amp; Covariate Shift)</h3>
+    <div class="svg-box">
+      <svg viewBox="0 0 920 150" width="920" height="150" xmlns="http://www.w3.org/2000/svg">
+        <rect x="12" y="38" width="142" height="72" rx="10" fill="#132242" stroke="#38bdf8" stroke-width="2"/><text x="83" y="64" text-anchor="middle" fill="#fff" font-family="Consolas" font-size="12" font-weight="bold">MegaCity 31×21</text><text x="83" y="82" text-anchor="middle" fill="#93a4c3" font-size="10">Teacher AlphaBeta-d2</text><text x="83" y="98" text-anchor="middle" fill="#38bdf8" font-family="Consolas" font-size="10">15.545 ms/nước</text>
+        <line x1="154" y1="74" x2="196" y2="74" stroke="#38bdf8" stroke-width="2"/>
+        <rect x="196" y="34" width="152" height="80" rx="10" fill="#1e1b4b" stroke="#a78bfa" stroke-width="2"/><text x="272" y="58" text-anchor="middle" fill="#fff" font-family="Consolas" font-size="12" font-weight="bold">1,139 mẫu (s, a*)</text><text x="272" y="76" text-anchor="middle" fill="#c4b5fd" font-size="10">2 bản đồ 7×7 (Hấp dẫn/</text><text x="272" y="92" text-anchor="middle" fill="#c4b5fd" font-size="10">Nguy hiểm) + 16 hướng</text>
+        <line x1="348" y1="74" x2="390" y2="74" stroke="#a78bfa" stroke-width="2"/>
+        <rect x="390" y="34" width="160" height="80" rx="10" fill="#0f2922" stroke="#34d399" stroke-width="2"/><text x="470" y="58" text-anchor="middle" fill="#fff" font-family="Consolas" font-size="12" font-weight="bold">Student MLP / CNN</text><text x="470" y="76" text-anchor="middle" fill="#6ee7b7" font-family="Consolas" font-size="10">Val Acc: 86.4% / 85.5%</text><text x="470" y="94" text-anchor="middle" fill="#34d399" font-family="Consolas" font-size="11" font-weight="bold">⚡ Nhanh hơn 20.7×</text>
+        <line x1="550" y1="74" x2="592" y2="74" stroke="#fbbf24" stroke-width="2"/>
+        <rect x="592" y="34" width="154" height="80" rx="10" fill="#311020" stroke="#fb7185" stroke-width="2"/><text x="669" y="58" text-anchor="middle" fill="#fda4af" font-family="Consolas" font-size="12" font-weight="bold">Covariate Shift</text><text x="669" y="76" text-anchor="middle" fill="#fecdd3" font-size="10">Chơi vòng kín bị lệch</text><text x="669" y="94" text-anchor="middle" fill="#fb7185" font-family="Consolas" font-size="10">Lỗi tích lũy O(ε·T²)</text>
+        <line x1="746" y1="74" x2="782" y2="74" stroke="#fb7185" stroke-width="2" stroke-dasharray="4,3"/>
+        <rect x="782" y="38" width="128" height="72" rx="10" fill="#2a2210" stroke="#fbbf24" stroke-width="2"/><text x="846" y="64" text-anchor="middle" fill="#fbbf24" font-family="Consolas" font-size="12" font-weight="bold">Project 3 (RL)</text><text x="846" y="82" text-anchor="middle" fill="#fef3c7" font-size="10">Q-Learning / DAgger</text><text x="846" y="98" text-anchor="middle" fill="#fcd34d" font-size="10">Tự sửa sai quỹ đạo!</text>
+      </svg>
+    </div>
+  </div>
+
+  <!-- Figures Gallery -->
+  <h2 class="section-title">Biểu Đồ Thực Nghiệm Đã Sinh Trong Dự Án (`experiments/figures/`)</h2>
+  <div class="grid-2">
+    <div class="card">
+      <h3>Q2 Regression &amp; Q6 Attention Heatmap</h3>
+      <img class="fig-img" src="experiments/figures/p5_sin_regression.png" alt="Q2 sin regression" />
+      <img class="fig-img" src="experiments/figures/p5_attention_matrix_heatmap.png" alt="Q6 attention heatmap" />
+    </div>
+    <div class="card">
+      <h3>Thí nghiệm G, H Scaling &amp; H2, I Imitation / Char-LM</h3>
+      <img class="fig-img" src="experiments/figures/p5_scaling_performance.png" alt="G & H scaling" />
+      <img class="fig-img" src="experiments/figures/p5_megacity_imitation_charlm.png" alt="H2 & I results" />
+    </div>
+  </div>
+</section>
+
+</main>
+
+<script>
+// ================= TAB SWITCHING =================
+document.querySelectorAll('#mainTabs button').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('#mainTabs button').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
+  });
+});
+
+// ================= 1A. ACTIVATION EXPLORER =================
+const actSelect = document.getElementById('actSelect');
+const actZ = document.getElementById('actZ');
+const actCanvas = document.getElementById('actCanvas');
+const actCtx = actCanvas.getContext('2d');
+
+function actEval(type, z) {
+  if (type === 'relu') return { y: Math.max(0, z), dy: z > 0 ? 1 : 0 };
+  if (type === 'sigmoid') { const s = 1 / (1 + Math.exp(-z)); return { y: s, dy: s * (1 - s) }; }
+  const t = Math.tanh(z); return { y: t, dy: 1 - t * t };
+}
+function drawActivation() {
+  const type = actSelect.value;
+  const z = parseFloat(actZ.value);
+  document.getElementById('actZVal').textContent = z.toFixed(1);
+  const { y, dy } = actEval(type, z);
+  document.getElementById('actOut').textContent = y.toFixed(3);
+  document.getElementById('actGrad').textContent = dy.toFixed(3);
+  const note = document.getElementById('actNote');
+  if (dy < 0.05) { note.textContent = 'Triệt tiêu (≈0)'; note.style.color = '#fb7185'; }
+  else if (dy < 0.3) { note.textContent = 'Yếu (<0.3)'; note.style.color = '#fbbf24'; }
+  else { note.textContent = 'Khỏe mạnh'; note.style.color = '#34d399'; }
+
+  const exp = document.getElementById('actExplain');
+  if (type === 'relu') exp.innerHTML = '<b>ReLU:</b> Đạo hàm bằng <code>1</code> trên toàn miền dương <code>z &gt; 0</code> (không suy giảm khi qua nhiều lớp). Miền âm <code>z ≤ 0</code> cho đạo hàm bằng <code>0</code>.';
+  else if (type === 'sigmoid') exp.innerHTML = '<b>Sigmoid:</b> Đẩy đầu ra về xác suất <code>(0, 1)</code>, nhưng đạo hàm <code>g(z)(1−g(z))</code> tối đa chỉ đạt <code>0.25</code> tại <code>z=0</code> và gần như bằng <code>0</code> khi <code>|z| &gt; 4</code> (Vanishing Gradient).';
+  else exp.innerHTML = '<b>Tanh:</b> Đối xứng quanh <code>0</code> thuộc <code>(-1, 1)</code>, đạo hàm tối đa bằng <code>1</code> tại <code>z=0</code> nhưng vẫn bão hòa khi <code>|z|</code> lớn.';
+
+  const W = actCanvas.width, H = actCanvas.height;
+  actCtx.clearRect(0, 0, W, H);
+  const mapX = v => ((v + 5) / 10) * (W - 40) + 20;
+  const yMin = type === 'relu' ? -0.5 : -1.3, yMax = type === 'relu' ? 5.2 : 1.3;
+  const mapY = v => H - 20 - ((v - yMin) / (yMax - yMin)) * (H - 40);
+
+  // Axes
+  actCtx.strokeStyle = '#263357'; actCtx.lineWidth = 1;
+  actCtx.beginPath();
+  actCtx.moveTo(20, mapY(0)); actCtx.lineTo(W - 20, mapY(0));
+  actCtx.moveTo(mapX(0), 15); actCtx.lineTo(mapX(0), H - 15);
+  actCtx.stroke();
+
+  // g(z) curve
+  actCtx.strokeStyle = '#38bdf8'; actCtx.lineWidth = 2.6; actCtx.beginPath();
+  for (let v = -5; v <= 5; v += 0.05) {
+    const p = actEval(type, v);
+    if (v === -5) actCtx.moveTo(mapX(v), mapY(p.y)); else actCtx.lineTo(mapX(v), mapY(p.y));
+  }
+  actCtx.stroke();
+
+  // g'(z) curve
+  actCtx.strokeStyle = '#34d399'; actCtx.lineWidth = 2; actCtx.setLineDash([5, 4]); actCtx.beginPath();
+  for (let v = -5; v <= 5; v += 0.05) {
+    const p = actEval(type, v);
+    if (v === -5) actCtx.moveTo(mapX(v), mapY(p.dy)); else actCtx.lineTo(mapX(v), mapY(p.dy));
+  }
+  actCtx.stroke(); actCtx.setLineDash([]);
+
+  // Current point
+  actCtx.fillStyle = '#fbbf24';
+  actCtx.beginPath(); actCtx.arc(mapX(z), mapY(y), 5.5, 0, Math.PI * 2); actCtx.fill();
+  actCtx.fillStyle = '#34d399';
+  actCtx.beginPath(); actCtx.arc(mapX(z), mapY(dy), 4.5, 0, Math.PI * 2); actCtx.fill();
+
+  actCtx.fillStyle = '#93a4c3'; actCtx.font = '12px Segoe UI';
+  actCtx.fillText('— g(z) (xanh dương)', 28, 22);
+  actCtx.fillStyle = '#34d399'; actCtx.fillText('--- g\'(z) đạo hàm (xanh lá)', 165, 22);
+}
+actSelect.addEventListener('change', drawActivation);
+actZ.addEventListener('input', drawActivation);
+
+// ================= 1B. CROSS-ENTROPY LAB =================
+let trueCls = 0;
+const ceCanvas = document.getElementById('ceCanvas');
+const ceCtx = ceCanvas.getContext('2d');
+function updateCE() {
+  const zs = [parseFloat(z0.value), parseFloat(z1.value), parseFloat(z2.value)];
+  z0v.textContent = zs[0].toFixed(1); z1v.textContent = zs[1].toFixed(1); z2v.textContent = zs[2].toFixed(1);
+  const m = Math.max(...zs);
+  const exps = zs.map(v => Math.exp(v - m));
+  const sum = exps.reduce((a, b) => a + b, 0);
+  const ps = exps.map(v => v / sum);
+  const loss = -Math.log(Math.max(ps[trueCls], 1e-12));
+  document.getElementById('ceLoss').textContent = loss.toFixed(3);
+  document.getElementById('cePc').textContent = (ps[trueCls] * 100).toFixed(1) + '%';
+  document.getElementById('ceGc').textContent = (ps[trueCls] - 1).toFixed(3);
+
+  document.querySelectorAll('.cls-btn').forEach(b => {
+    const active = parseInt(b.dataset.cls) === trueCls;
+    b.style.borderColor = active ? '#34d399' : '#263357';
+    b.style.background = active ? 'rgba(52,211,153,0.22)' : '#1f2b4d';
+  });
+
+  const W = ceCanvas.width, H = ceCanvas.height;
+  ceCtx.clearRect(0, 0, W, H);
+  const barW = 90, gap = 55, startX = 65;
+  ps.forEach((p, i) => {
+    const x = startX + i * (barW + gap);
+    const bh = p * (H - 58);
+    const y = H - 30 - bh;
+    ceCtx.fillStyle = i === trueCls ? '#34d399' : '#38bdf8';
+    ceCtx.fillRect(x, y, barW, bh);
+    ceCtx.fillStyle = '#e6edf7'; ceCtx.font = 'bold 13px Consolas'; ceCtx.textAlign = 'center';
+    ceCtx.fillText((p * 100).toFixed(1) + '%', x + barW / 2, y - 7);
+    const grad = p - (i === trueCls ? 1 : 0);
+    ceCtx.fillStyle = i === trueCls ? '#34d399' : '#93a4c3'; ceCtx.font = '11px Consolas';
+    ceCtx.fillText(`Lớp ${i}${i===trueCls?' ★':''} (∂=${grad>=0?'+':''}${grad.toFixed(2)})`, x + barW / 2, H - 10);
+  });
+  ceCtx.textAlign = 'left';
+}
+['z0', 'z1', 'z2'].forEach(id => document.getElementById(id).addEventListener('input', updateCE));
+document.querySelectorAll('.cls-btn').forEach(b => b.addEventListener('click', () => { trueCls = parseInt(b.dataset.cls); updateCE(); }));
+
+// ================= 1C. BACKPROP STEPPER =================
+let bpB1 = 0.0, bpB2 = 0.5;
+function renderBP() {
+  const x = 2.0, y = 1.0;
+  const w1 = parseFloat(bpW1.value), w2 = parseFloat(bpW2.value), lr = parseFloat(bpLr.value);
+  bpW1v.textContent = w1.toFixed(2); bpW2v.textContent = w2.toFixed(2); bpLrv.textContent = lr.toFixed(2);
+  const z1 = w1 * x + bpB1;
+  const h = Math.max(0, z1);
+  const yhat = w2 * h + bpB2;
+  const loss = (yhat - y) ** 2;
+  const dL_dy = 2 * (yhat - y);
+  const dL_dw2 = dL_dy * h;
+  const dL_dh = dL_dy * w2;
+  const dL_dz1 = dL_dh * (z1 > 0 ? 1 : 0);
+  const dL_dw1 = dL_dz1 * x;
+  document.getElementById('bpLog').innerHTML =
+    `<b>Forward:</b> z₁ = ${z1.toFixed(2)} → h = ReLU(z₁) = ${h.toFixed(2)} → ŷ = ${yhat.toFixed(2)} → <span style="color:#fb7185">Loss = ${loss.toFixed(4)}</span><br>` +
+    `<b>Backward:</b> ∂L/∂ŷ = ${dL_dy.toFixed(2)} | ∂L/∂w₂ = ${dL_dw2.toFixed(2)} | ∂L/∂w₁ = ${dL_dw1.toFixed(2)}<br>` +
+    `<b>Dự kiến sau 1 bước:</b> w₁ → ${(w1 - lr * dL_dw1).toFixed(2)}, w₂ → ${(w2 - lr * dL_dw2).toFixed(2)}`;
+  return { w1, w2, lr, dL_dw1, dL_dw2, dL_dy, dL_dz1 };
+}
+['bpW1', 'bpW2', 'bpLr'].forEach(id => document.getElementById(id).addEventListener('input', renderBP));
+document.getElementById('bpStepBtn').addEventListener('click', () => {
+  const s = renderBP();
+  bpW1.value = Math.max(-2, Math.min(2, s.w1 - s.lr * s.dL_dw1));
+  bpW2.value = Math.max(-2, Math.min(2, s.w2 - s.lr * s.dL_dw2));
+  bpB2 -= s.lr * s.dL_dy;
+  bpB1 -= s.lr * s.dL_dz1;
+  renderBP();
+});
+document.getElementById('bpResetBtn').addEventListener('click', () => {
+  bpW1.value = 0.5; bpW2.value = -1.5; bpB1 = 0.0; bpB2 = 0.5; renderBP();
+});
+
+// ================= 2A. Q1 PERCEPTRON =================
+const percData = [
+  {x:-1.5, y:1.8, l:1}, {x:-0.6, y:1.5, l:1}, {x:0.5, y:1.4, l:1}, {x:1.4, y:1.1, l:1},
+  {x:1.8, y:0.4, l:1}, {x:0.2, y:0.9, l:1}, {x:-1.0, y:1.4, l:1}, {x:1.1, y:0.7, l:1},
+  {x:-1.7, y:-0.3, l:-1}, {x:-0.8, y:-0.8, l:-1}, {x:0.1, y:-1.1, l:-1}, {x:1.0, y:-1.4, l:-1},
+  {x:-1.2, y:0.1, l:-1}, {x:-0.2, y:-0.2, l:-1}, {x:0.7, y:-0.6, l:-1}, {x:1.5, y:-1.0, l:-1}
+];
+let pw = [1.0, 1.0, 1.0], pSteps = 0, pLastIdx = -1;
+const percCanvas = document.getElementById('percCanvas');
+const percCtx = percCanvas.getContext('2d');
+
+function drawPerceptron() {
+  const W = percCanvas.width, H = percCanvas.height;
+  percCtx.clearRect(0, 0, W, H);
+  const mx = v => ((v + 2.2) / 4.4) * (W - 40) + 20;
+  const my = v => H - 20 - ((v + 2.2) / 4.4) * (H - 40);
+
+  // Grid axes
+  percCtx.strokeStyle = '#1f2b4a'; percCtx.lineWidth = 1;
+  percCtx.beginPath(); percCtx.moveTo(20, my(0)); percCtx.lineTo(W - 20, my(0)); percCtx.moveTo(mx(0), 20); percCtx.lineTo(mx(0), H - 20); percCtx.stroke();
+
+  // Decision boundary w0*x + w1*y + w2 = 0
+  percCtx.strokeStyle = '#fbbf24'; percCtx.lineWidth = 2.5;
+  percCtx.beginPath();
+  if (Math.abs(pw[1]) > 1e-4) {
+    const yL = -(pw[0] * (-2.2) + pw[2]) / pw[1];
+    const yR = -(pw[0] * (2.2) + pw[2]) / pw[1];
+    percCtx.moveTo(mx(-2.2), my(yL)); percCtx.lineTo(mx(2.2), my(yR));
+  } else if (Math.abs(pw[0]) > 1e-4) {
+    const x0 = -pw[2] / pw[0];
+    percCtx.moveTo(mx(x0), 20); percCtx.lineTo(mx(x0), H - 20);
+  }
+  percCtx.stroke();
+
+  let correct = 0;
+  percData.forEach((pt, idx) => {
+    const pred = (pw[0] * pt.x + pw[1] * pt.y + pw[2]) >= 0 ? 1 : -1;
+    if (pred === pt.l) correct++;
+    percCtx.fillStyle = pt.l === 1 ? '#34d399' : '#fb7185';
+    percCtx.beginPath(); percCtx.arc(mx(pt.x), my(pt.y), idx === pLastIdx ? 8 : 5.5, 0, Math.PI * 2); percCtx.fill();
+    if (pred !== pt.l) {
+      percCtx.strokeStyle = '#fff'; percCtx.lineWidth = 2;
+      percCtx.beginPath(); percCtx.arc(mx(pt.x), my(pt.y), 9, 0, Math.PI * 2); percCtx.stroke();
+    }
+  });
+  document.getElementById('percSteps').textContent = pSteps;
+  document.getElementById('percAcc').textContent = Math.round((correct / percData.length) * 100) + '%';
+  document.getElementById('percW').textContent = `[${pw.map(v => v.toFixed(1)).join(', ')}]`;
+}
+function perceptronOneStep() {
+  for (let i = 0; i < percData.length; i++) {
+    const pt = percData[i];
+    const pred = (pw[0] * pt.x + pw[1] * pt.y + pw[2]) >= 0 ? 1 : -1;
+    if (pred !== pt.l) {
+      pw[0] += pt.l * pt.x; pw[1] += pt.l * pt.y; pw[2] += pt.l * 1.0;
+      pSteps++; pLastIdx = i; drawPerceptron(); return true;
+    }
+  }
+  pLastIdx = -1; drawPerceptron(); return false;
+}
+document.getElementById('percStep').addEventListener('click', perceptronOneStep);
+document.getElementById('percRun').addEventListener('click', () => {
+  let guard = 0; while (perceptronOneStep() && guard++ < 200) {}
+});
+document.getElementById('percReset').addEventListener('click', () => {
+  pw = [1.0, 1.0, 1.0]; pSteps = 0; pLastIdx = -1; drawPerceptron();
+});
+
+// ================= 2B. XOR SPACE WARPING =================
+const xorMorph = document.getElementById('xorMorph');
+const xorCanvas = document.getElementById('xorCanvas');
+const xorCtx = xorCanvas.getContext('2d');
+const xorPts = [
+  { x0: 0, y0: 0, x1: 0, y1: 0, lbl: 0, name: '(0,0)' },
+  { x0: 0, y0: 1, x1: 1, y1: 0, lbl: 1, name: '(0,1)' },
+  { x0: 1, y0: 0, x1: 1, y1: 0, lbl: 1, name: '(1,0)' },
+  { x0: 1, y0: 1, x1: 1, y1: 1, lbl: 0, name: '(1,1)' },
+];
+function drawXOR() {
+  const t = parseFloat(xorMorph.value);
+  document.getElementById('xorMorphVal').textContent = Math.round(t * 100) + '%';
+  const W = xorCanvas.width, H = xorCanvas.height;
+  xorCtx.clearRect(0, 0, W, H);
+  const mx = v => 80 + v * (W - 160);
+  const my = v => H - 55 - v * (H - 110);
+
+  xorCtx.strokeStyle = '#263357'; xorCtx.lineWidth = 1.2;
+  xorCtx.strokeRect(mx(0), my(1), mx(1) - mx(0), my(0) - my(1));
+
+  // Separating line appears in hidden space: h1 - h2 = 0.5 => h2 = h1 - 0.5
+  if (t > 0.65) {
+    xorCtx.strokeStyle = `rgba(251, 191, 36, ${(t - 0.65) / 0.35})`;
+    xorCtx.lineWidth = 2.6; xorCtx.setLineDash([6, 4]);
+    xorCtx.beginPath(); xorCtx.moveTo(mx(0.4), my(-0.1)); xorCtx.lineTo(mx(1.15), my(0.65)); xorCtx.stroke();
+    xorCtx.setLineDash([]);
+  }
+
+  xorPts.forEach((p, i) => {
+    const cx = p.x0 + (p.x1 - p.x0) * t;
+    const cy = p.y0 + (p.y1 - p.y0) * t;
+    xorCtx.fillStyle = p.lbl === 1 ? '#34d399' : '#fb7185';
+    xorCtx.beginPath(); xorCtx.arc(mx(cx), my(cy), 10, 0, Math.PI * 2); xorCtx.fill();
+    xorCtx.fillStyle = '#fff'; xorCtx.font = '12px Consolas';
+    const offset = (i === 1 && t > 0.8) ? -18 : 16;
+    xorCtx.fillText(`${p.name} → y=${p.lbl}`, mx(cx) + 14, my(cy) + offset - 8);
+  });
+
+  xorCtx.fillStyle = '#93a4c3'; xorCtx.font = '12px Segoe UI';
+  xorCtx.fillText(t < 0.5 ? 'Trục: x₁ (ngang), x₂ (dọc) — KHÔNG tách thẳng được!' : 'Trục: h₁=OR (ngang), h₂=AND (dọc) — 1 đường thẳng tách hoàn hảo!', 24, 24);
+}
+xorMorph.addEventListener('input', drawXOR);
+document.getElementById('xorBtn0').addEventListener('click', () => { xorMorph.value = 0; drawXOR(); });
+document.getElementById('xorBtn1').addEventListener('click', () => { xorMorph.value = 1; drawXOR(); });
+
+// ================= 2C. Q2 SIN(X) RELU APPROXIMATOR =================
+const sinN = document.getElementById('sinN');
+const sinCanvas = document.getElementById('sinCanvas');
+const sinCtx = sinCanvas.getContext('2d');
+function drawSin() {
+  const n = parseInt(sinN.value);
+  document.getElementById('sinNv').textContent = n;
+  const W = sinCanvas.width, H = sinCanvas.height;
+  sinCtx.clearRect(0, 0, W, H);
+  const xMin = -2 * Math.PI, xMax = 2 * Math.PI;
+  const mx = v => ((v - xMin) / (xMax - xMin)) * (W - 40) + 20;
+  const my = v => H / 2 - v * (H / 2 - 26);
+
+  // Axis
+  sinCtx.strokeStyle = '#1f2b4a'; sinCtx.lineWidth = 1;
+  sinCtx.beginPath(); sinCtx.moveTo(20, my(0)); sinCtx.lineTo(W - 20, my(0)); sinCtx.stroke();
+
+  // True sin(x)
+  sinCtx.strokeStyle = '#38bdf8'; sinCtx.lineWidth = 2.4; sinCtx.beginPath();
+  for (let i = 0; i <= 200; i++) {
+    const x = xMin + (i / 200) * (xMax - xMin);
+    const y = Math.sin(x);
+    if (i === 0) sinCtx.moveTo(mx(x), my(y)); else sinCtx.lineTo(mx(x), my(y));
+  }
+  sinCtx.stroke();
+
+  // Piecewise linear ReLU hinge interpolation with n knots
+  const knots = [];
+  for (let k = 0; k < n; k++) {
+    const x = xMin + (k / (n - 1)) * (xMax - xMin);
+    knots.push({ x, y: Math.sin(x) });
+  }
+  sinCtx.strokeStyle = '#fbbf24'; sinCtx.lineWidth = 2.4; sinCtx.beginPath();
+  knots.forEach((pt, idx) => {
+    if (idx === 0) sinCtx.moveTo(mx(pt.x), my(pt.y)); else sinCtx.lineTo(mx(pt.x), my(pt.y));
+  });
+  sinCtx.stroke();
+
+  // Compute MSE on 200 points
+  let mse = 0;
+  for (let i = 0; i <= 200; i++) {
+    const x = xMin + (i / 200) * (xMax - xMin);
+    const seg = Math.min(n - 2, Math.floor(((x - xMin) / (xMax - xMin)) * (n - 1)));
+    const p0 = knots[seg], p1 = knots[seg + 1];
+    const pred = p0.y + ((x - p0.x) / (p1.x - p0.x)) * (p1.y - p0.y);
+    mse += (pred - Math.sin(x)) ** 2;
+  }
+  mse /= 201;
+  const mseEl = document.getElementById('sinMse');
+  mseEl.textContent = mse.toFixed(5);
+  mseEl.style.color = mse <= 0.02 ? '#34d399' : '#fbbf24';
+
+  sinCtx.fillStyle = '#38bdf8'; sinCtx.font = '12px Segoe UI'; sinCtx.fillText('— sin(x) thật', 26, 20);
+  sinCtx.fillStyle = '#fbbf24'; sinCtx.fillText(`— Đường gấp khúc ${n} khớp ReLU`, 125, 20);
+}
+sinN.addEventListener('input', drawSin);
+
+// ================= 3A. Q4 RNN STEPPER =================
+const rnnWordSel = document.getElementById('rnnWordSel');
+let rnnStep = 0;
+function renderRNN() {
+  const [word, lang] = rnnWordSel.value.split('|');
+  const box = document.getElementById('rnnTokens');
+  box.innerHTML = '';
+  [...word].forEach((ch, idx) => {
+    const d = document.createElement('div');
+    d.className = 'tok' + (idx === rnnStep ? ' active' : idx < rnnStep ? ' past' : '');
+    d.textContent = `xs[${idx}] = '${ch}'`;
+    d.addEventListener('click', () => { rnnStep = idx; renderRNN(); });
+    box.appendChild(d);
+  });
+  const ch = word[rnnStep];
+  const f = document.getElementById('rnnFormula');
+  if (rnnStep === 0) {
+    f.innerHTML = `<b>Bước t = 0 ('${ch}'):</b> Chưa có quá khứ → <code>h₀ = relu(x_layer(xs[0]))</code> &nbsp;(shape: <code>(B, 47) → (B, 256)</code>)`;
+  } else if (rnnStep < word.length - 1) {
+    f.innerHTML = `<b>Bước t = ${rnnStep} ('${ch}'):</b> Dùng lại trọng số <code>x_layer, h_layer</code> → <code>h_${rnnStep} = relu(x_layer(xs[${rnnStep}]) + h_layer(h_${rnnStep-1}))</code>`;
+  } else {
+    f.innerHTML = `<b>Bước cuối t = ${rnnStep} ('${ch}'):</b> <code>h_${rnnStep}</code> đã nén toàn bộ từ "<b>${word}</b>" → <code>logits = out_layer(h_${rnnStep})</code> → Dự đoán: <span style="color:#34d399;font-weight:700">${lang}</span>!`;
+  }
+}
+rnnWordSel.addEventListener('change', () => { rnnStep = 0; renderRNN(); });
+document.getElementById('rnnStepBtn').addEventListener('click', () => {
+  const word = rnnWordSel.value.split('|')[0];
+  rnnStep = (rnnStep + 1) % word.length; renderRNN();
+});
+document.getElementById('rnnResetBtn').addEventListener('click', () => { rnnStep = 0; renderRNN(); });
+
+// ================= 3B. Q5 2D CONVOLUTION LAB =================
+let img5 = [
+  [0,1,1,0,0],
+  [0,1,0,0,0],
+  [0,1,1,1,0],
+  [0,1,0,1,0],
+  [0,1,1,1,0],
+];
+const kernels = {
+  vEdge:   [[1,0,-1],[1,0,-1],[1,0,-1]],
+  hEdge:   [[1,1,1],[0,0,0],[-1,-1,-1]],
+  sharpen: [[0,-1,0],[-1,5,-1],[0,-1,0]],
+  box:     [[1,1,1],[1,1,1],[1,1,1]],
+};
+let convPos = 0, convTimer = null;
+
+function renderConv() {
+  const k = kernels[document.getElementById('kernPreset').value];
+  const r0 = Math.floor(convPos / 3), c0 = convPos % 3;
+
+  const inDiv = document.getElementById('convInput');
+  inDiv.innerHTML = '';
+  for (let r = 0; r < 5; r++) for (let c = 0; c < 5; c++) {
+    const cell = document.createElement('div');
+    const inWin = (r >= r0 && r < r0 + 3 && c >= c0 && c < c0 + 3);
+    cell.className = 'cell clickable' + (inWin ? ' win' : '');
+    cell.textContent = img5[r][c];
+    cell.style.color = img5[r][c] ? '#38bdf8' : '#64748b';
+    cell.addEventListener('click', () => { img5[r][c] = 1 - img5[r][c]; renderConv(); });
+    inDiv.appendChild(cell);
+  }
+
+  const kDiv = document.getElementById('convKernel');
+  kDiv.innerHTML = '';
+  for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) {
+    const cell = document.createElement('div');
+    cell.className = 'cell kern'; cell.textContent = k[i][j]; kDiv.appendChild(cell);
+  }
+
+  const outDiv = document.getElementById('convOutput');
+  outDiv.innerHTML = '';
+  let terms = [], activeSum = 0;
+  for (let r = 0; r < 3; r++) for (let c = 0; c < 3; c++) {
+    let s = 0;
+    for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) {
+      const prod = img5[r + i][c + j] * k[i][j];
+      s += prod;
+      if (r === r0 && c === c0 && prod !== 0) terms.push(`(${img5[r+i][c+j]}×${k[i][j]})`);
+    }
+    if (r === r0 && c === c0) activeSum = s;
+    const cell = document.createElement('div');
+    cell.className = 'cell clickable' + (r === r0 && c === c0 ? ' out-active' : '');
+    cell.textContent = s;
+    cell.addEventListener('click', () => { convPos = r * 3 + c; renderConv(); });
+    outDiv.appendChild(cell);
+  }
+  document.getElementById('convCalc').innerHTML =
+    `<b>Vị trí cửa sổ (r=${r0}, c=${c0}):</b> O[${r0},${c0}] = ${terms.length ? terms.join(' + ') : '0'} = <b style="color:#34d399">${activeSum}</b>`;
+}
+document.getElementById('kernPreset').addEventListener('change', renderConv);
+document.getElementById('convNextBtn').addEventListener('click', () => { convPos = (convPos + 1) % 9; renderConv(); });
+document.getElementById('convAutoBtn').addEventListener('click', () => {
+  if (convTimer) { clearInterval(convTimer); convTimer = null; document.getElementById('convAutoBtn').textContent = '⚡ Tự động trượt'; }
+  else {
+    document.getElementById('convAutoBtn').textContent = '⏸ Dừng trượt';
+    convTimer = setInterval(() => { convPos = (convPos + 1) % 9; renderConv(); }, 650);
+  }
+});
+
+// ================= 4A. Q6 CAUSAL SELF-ATTENTION =================
+let attnSeed = 1, attnRow = 4;
+function pseudoRand(s) { const x = Math.sin(s * 12.9898) * 43758.5453; return x - Math.floor(x); }
+function renderAttention() {
+  const txt = (document.getElementById('attnText').value || 'Pacman').slice(0, 8);
+  const toks = [...txt];
+  const T = toks.length;
+  if (attnRow >= T) attnRow = T - 1;
+
+  // Deterministic toy Q, K (dim=4)
+  const C = 4;
+  const Q = toks.map((ch, i) => Array.from({length: C}, (_, d) => (pseudoRand(ch.charCodeAt(0) * 17 + d * 7 + attnSeed * 31 + i) - 0.5) * 3));
+  const K = toks.map((ch, i) => Array.from({length: C}, (_, d) => (pseudoRand(ch.charCodeAt(0) * 23 + d * 11 + attnSeed * 13 + i) - 0.5) * 3));
+
+  const Wmat = [];
+  for (let i = 0; i < T; i++) {
+    const scores = [];
+    for (let j = 0; j < T; j++) {
+      if (j > i) scores.push(-Infinity);
+      else {
+        let dot = 0; for (let d = 0; d < C; d++) dot += Q[i][d] * K[j][d];
+        scores.push(dot / Math.sqrt(C));
+      }
+    }
+    const mx = Math.max(...scores.filter(v => isFinite(v)));
+    const exps = scores.map(v => isFinite(v) ? Math.exp(v - mx) : 0);
+    const sum = exps.reduce((a, b) => a + b, 0);
+    Wmat.push(exps.map(v => v / sum));
+  }
+
+  const rowDiv = document.getElementById('attnTokRow');
+  rowDiv.innerHTML = '';
+  toks.forEach((ch, i) => {
+    const el = document.createElement('div');
+    el.className = 'tok' + (i === attnRow ? ' active' : i < attnRow ? ' past' : ' masked');
+    el.textContent = `${i}: '${ch}'`;
+    el.addEventListener('click', () => { attnRow = i; renderAttention(); });
+    rowDiv.appendChild(el);
+  });
+
+  const wrap = document.getElementById('attnMatrixWrap');
+  const grid = document.createElement('div');
+  grid.className = 'attn-grid';
+  grid.style.gridTemplateColumns = `42px repeat(${T}, 1fr)`;
+
+  const corner = document.createElement('div'); corner.className = 'attn-cell'; corner.textContent = 'Q\\K'; corner.style.color = '#93a4c3';
+  grid.appendChild(corner);
+  toks.forEach((ch, j) => {
+    const h = document.createElement('div'); h.className = 'attn-cell'; h.textContent = `'${ch}'`; h.style.color = '#38bdf8';
+    grid.appendChild(h);
+  });
+
+  for (let i = 0; i < T; i++) {
+    const rh = document.createElement('div'); rh.className = 'attn-cell'; rh.textContent = `'${toks[i]}'`;
+    rh.style.color = i === attnRow ? '#fbbf24' : '#a78bfa'; rh.style.cursor = 'pointer';
+    rh.addEventListener('click', () => { attnRow = i; renderAttention(); });
+    grid.appendChild(rh);
+    for (let j = 0; j < T; j++) {
+      const c = document.createElement('div'); c.className = 'attn-cell';
+      if (j > i) {
+        c.textContent = '−∞→0'; c.style.color = '#475569'; c.style.background = '#090e1c';
+      } else {
+        const w = Wmat[i][j];
+        c.textContent = w.toFixed(2);
+        c.style.background = `rgba(56, 189, 248, ${(0.08 + w * 0.78).toFixed(2)})`;
+        c.style.color = w > 0.45 ? '#06101f' : '#e6edf7';
+      }
+      if (i === attnRow) c.style.borderColor = '#fbbf24';
+      grid.appendChild(c);
+    }
+  }
+  wrap.innerHTML = ''; wrap.appendChild(grid);
+
+  const distStr = Wmat[attnRow].slice(0, attnRow + 1).map((w, j) => `'${toks[j]}':${(w*100).toFixed(0)}%`).join(' | ');
+  document.getElementById('attnInfo').innerHTML =
+    `<b>Đang chọn hàng t=${attnRow} ('${toks[attnRow]}'):</b> Chỉ nhìn các vị trí 0..${attnRow} (tổng = 100%): ${distStr}`;
+}
+document.getElementById('attnText').addEventListener('input', renderAttention);
+document.getElementById('attnRandBtn').addEventListener('click', () => { attnSeed++; renderAttention(); });
+
+// ================= 4B. Q7 CHARGPT AUTOREGRESSIVE SIMULATOR =================
+let gptSeq = 'Pacman';
+const gptTransitions = {
+  'n': [[' ', 0.48], ['s', 0.24], ['e', 0.16], ['\n', 0.12]],
+  ' ': [['e', 0.34], ['r', 0.26], ['g', 0.22], ['w', 0.18]],
+  'e': [['a', 0.42], ['s', 0.26], [' ', 0.20], ['r', 0.12]],
+  'a': [['t', 0.44], ['n', 0.26], ['l', 0.18], ['s', 0.12]],
+  't': [['s', 0.38], [' ', 0.32], ['h', 0.18], ['o', 0.12]],
+  's': [[' ', 0.52], ['t', 0.20], ['.', 0.16], ['e', 0.12]],
+  'r': [['u', 0.40], ['e', 0.30], ['a', 0.18], ['o', 0.12]],
+  'u': [['n', 0.52], ['s', 0.22], ['r', 0.16], ['t', 0.10]],
+  'g': [['h', 0.46], ['o', 0.26], ['a', 0.18], [' ', 0.10]],
+  'h': [['o', 0.44], ['e', 0.30], ['a', 0.16], ['i', 0.10]],
+  'o': [['s', 0.36], ['d', 0.28], ['n', 0.22], [' ', 0.14]],
+  'w': [['i', 0.48], ['a', 0.26], ['o', 0.16], ['e', 0.10]],
+  'i': [['n', 0.48], ['s', 0.24], ['t', 0.16], ['c', 0.12]],
+  'd': [[' ', 0.50], ['s', 0.24], ['e', 0.16], ['o', 0.10]],
+  'l': [['l', 0.36], ['e', 0.30], [' ', 0.22], ['a', 0.12]],
+  '.': [[' ', 0.65], ['\n', 0.35]],
+  '\n': [['P', 0.55], ['T', 0.25], ['G', 0.20]],
+  'P': [['a', 0.72], ['r', 0.18], ['o', 0.10]],
+  'T': [['h', 0.62], ['o', 0.22], ['r', 0.16]],
+  'G': [['h', 0.66], ['a', 0.20], ['o', 0.14]],
+  'c': [['m', 0.45], ['a', 0.30], ['e', 0.25]],
+  'm': [['a', 0.60], ['e', 0.25], [' ', 0.15]],
+};
+function renderGPT(picked, cands) {
+  const bs = 10;
+  const oldPart = gptSeq.length > bs ? gptSeq.slice(0, gptSeq.length - bs) : '';
+  const winPart = gptSeq.slice(-bs);
+  document.getElementById('gptStream').innerHTML =
+    `<span style="color:#475569">${oldPart.replace(/\n/g,'↵')}</span>` +
+    `<span style="background:rgba(251,191,36,0.2);border:1px solid #fbbf24;border-radius:5px;padding:1px 4px;color:#fef3c7">${winPart.replace(/\n/g,'↵')}</span>`;
+  document.getElementById('gptLen').textContent = gptSeq.length;
+  document.getElementById('gptWin').textContent = `"${winPart.replace(/\n/g,'↵')}"`;
+  if (picked) {
+    document.getElementById('gptPicked').textContent = picked === ' ' ? "'␣'" : picked === '\n' ? "'↵'" : `'${picked}'`;
+    const list = cands.map(([ch, p]) => `${ch===' '?'␣':ch==='\n'?'↵':ch}: ${(p*100).toFixed(0)}%`).join(' | ');
+    document.getElementById('gptProbs').innerHTML =
+      `<b>Top xác suất <code>softmax(logits[:, -1, :])</code>:</b> ${list} &nbsp;→&nbsp; <code>multinomial</code> bốc trúng <b style="color:#34d399">${picked===' '?'␣':picked==='\n'?'↵':picked}</b>!`;
+  }
+}
+document.getElementById('gptGenBtn').addEventListener('click', () => {
+  const last = gptSeq[gptSeq.length - 1];
+  const cands = gptTransitions[last] || [[' ', 0.4], ['e', 0.3], ['a', 0.2], ['t', 0.1]];
+  let r = Math.random(), picked = cands[0][0];
+  for (const [ch, p] of cands) { r -= p; if (r <= 0) { picked = ch; break; } }
+  gptSeq += picked;
+  renderGPT(picked, cands);
+});
+document.getElementById('gptResetBtn').addEventListener('click', () => {
+  gptSeq = 'Pacman';
+  document.getElementById('gptPicked').textContent = '—';
+  document.getElementById('gptProbs').textContent = 'Nhấn "Sinh thêm 1 ký tự" để xem Top-4 xác suất Softmax và kết quả lấy mẫu multinomial.';
+  renderGPT();
+});
+
+// ================= 1D. SGD vs ADAM INTERACTIVE RACE =================
+const optCanvas = document.getElementById('optCanvas');
+const optCtx = optCanvas.getContext('2d');
+let optState = null, optAnim = null;
+function optLoss(x, y) { return 0.08 * x * x + 2.2 * y * y; }
+function resetOpt() {
+  if (optAnim) { clearTimeout(optAnim); optAnim = null; }
+  optState = {
+    step: 0,
+    sgd: { x: -4.2, y: 1.6, path: [[-4.2, 1.6]] },
+    adam: { x: -4.2, y: 1.6, mx: 0, my: 0, vx: 0, vy: 0, path: [[-4.2, 1.6]] }
+  };
+  drawOpt();
+}
+function drawOpt() {
+  const W = optCanvas.width, H = optCanvas.height;
+  optCtx.clearRect(0, 0, W, H);
+  const mx = v => ((v + 5) / 10) * (W - 40) + 20;
+  const my = v => H / 2 - (v / 2.2) * (H / 2 - 20);
+  // Contour ellipses
+  [0.2, 0.6, 1.4, 2.6, 4.5, 7.0].forEach(lvl => {
+    const rx = Math.sqrt(lvl / 0.08) * ((W - 40) / 10);
+    const ry = Math.sqrt(lvl / 2.2) * ((H / 2 - 20) / 2.2);
+    optCtx.strokeStyle = 'rgba(147,164,195,0.18)'; optCtx.lineWidth = 1;
+    optCtx.beginPath(); optCtx.ellipse(mx(0), my(0), rx, ry, 0, 0, Math.PI * 2); optCtx.stroke();
+  });
+  // Minimum star
+  optCtx.fillStyle = '#fbbf24'; optCtx.beginPath(); optCtx.arc(mx(0), my(0), 5, 0, Math.PI * 2); optCtx.fill();
+  // Draw paths
+  const drawPath = (path, color) => {
+    optCtx.strokeStyle = color; optCtx.lineWidth = 2.4; optCtx.beginPath();
+    path.forEach(([x, y], i) => { if (i === 0) optCtx.moveTo(mx(x), my(y)); else optCtx.lineTo(mx(x), my(y)); });
+    optCtx.stroke();
+    const last = path[path.length - 1];
+    optCtx.fillStyle = color; optCtx.beginPath(); optCtx.arc(mx(last[0]), my(last[1]), 5.5, 0, Math.PI * 2); optCtx.fill();
+  };
+  drawPath(optState.sgd.path, '#fb7185');
+  drawPath(optState.adam.path, '#34d399');
+  optCtx.fillStyle = '#fb7185'; optCtx.font = '12px Segoe UI'; optCtx.fillText('— SGD (lr=0.41, zíc-zắc)', 24, 20);
+  optCtx.fillStyle = '#34d399'; optCtx.fillText('— Adam (lr=0.25, lao thẳng vào đáy)', 185, 20);
+  document.getElementById('optStep').textContent = optState.step;
+  document.getElementById('optLossSgd').textContent = optLoss(optState.sgd.x, optState.sgd.y).toFixed(3);
+  document.getElementById('optLossAdam').textContent = optLoss(optState.adam.x, optState.adam.y).toFixed(3);
+}
+function stepOpt() {
+  if (optState.step >= 45) { optAnim = null; return; }
+  optState.step++;
+  const s = optState.sgd;
+  const gxS = 0.16 * s.x, gyS = 4.4 * s.y;
+  s.x -= 0.41 * gxS; s.y -= 0.41 * gyS;
+  s.path.push([s.x, s.y]);
+
+  const a = optState.adam, t = optState.step;
+  const gxA = 0.16 * a.x, gyA = 4.4 * a.y;
+  a.mx = 0.9 * a.mx + 0.1 * gxA; a.my = 0.9 * a.my + 0.1 * gyA;
+  a.vx = 0.999 * a.vx + 0.001 * gxA * gxA; a.vy = 0.999 * a.vy + 0.001 * gyA * gyA;
+  const mxh = a.mx / (1 - 0.9 ** t), myh = a.my / (1 - 0.9 ** t);
+  const vxh = a.vx / (1 - 0.999 ** t), vyh = a.vy / (1 - 0.999 ** t);
+  a.x -= 0.25 * mxh / (Math.sqrt(vxh) + 1e-8);
+  a.y -= 0.25 * myh / (Math.sqrt(vyh) + 1e-8);
+  a.path.push([a.x, a.y]);
+
+  drawOpt();
+  optAnim = setTimeout(() => requestAnimationFrame(stepOpt), 70);
+}
+document.getElementById('optRunBtn').addEventListener('click', () => { resetOpt(); stepOpt(); });
+document.getElementById('optResetBtn').addEventListener('click', resetOpt);
+
+// ================= INIT ALL =================
+drawActivation();
+updateCE();
+renderBP();
+resetOpt();
+drawPerceptron();
+drawXOR();
+drawSin();
+renderRNN();
+renderConv();
+renderAttention();
+renderGPT();
+</script>
+</body>
+</html>
