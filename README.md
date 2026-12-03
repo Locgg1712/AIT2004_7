@@ -1,54 +1,62 @@
-# The Pac-Man Projects — CS188 (Học phần AIT2004: Cơ sở Trí tuệ Nhân tạo)
+# Project 5: Machine Learning & Deep Learning (CS188 — AIT2004)
 
-Kho lưu trữ lời giải hoàn chỉnh cho 4 bài tập thực hành cốt lõi trong bộ dự án **The Pac-Man Projects (UC Berkeley CS188)**, bao phủ các hợp phần: **Search**, **Multi-Agent Search**, **Reinforcement Learning** và **Machine Learning**.
-
----
-
-## 1. Tổng hợp Điểm Kiểm thử Tự động (`autograder.py`)
-
-| Hợp phần | Thư mục | Tệp bài làm chính | Điểm đạt được | Chi tiết từng câu hỏi |
-| :--- | :--- | :--- | :---: | :--- |
-| **Project 1 — Search** | `search/` | `search.py`, `searchAgents.py` | **26 / 25** | Q1: 3/3, Q2: 3/3, Q3: 3/3, Q4: 3/3, Q5: 3/3, Q6: 3/3, Q7: 5/4, Q8: 3/3 |
-| **Project 2 — Multi-Agent** | `multiagent/` | `multiAgents.py` | **25 / 25** | Q1: 4/4, Q2: 5/5, Q3: 5/5, Q4: 5/5, Q5: 6/6 |
-| **Project 3 — Reinforcement Learning** | `reinforcement/` | `valueIterationAgents.py`, `qlearningAgents.py`, `analysis.py` | **26 / 25** | Q1: 4/4, Q2: 5/5, Q3: 5/5, Q4: 5/4, Q5: 2/2, Q6: 4/4, Q7: 1/1 |
-| **Project 5 — Machine Learning** | `machinelearning/` | `models.py`, `losses.py`, `train.py` | **25 / 25** | Q1: 5/5, Q2: 5/5, Q3: 5/5, Q4: 5/5, Q5: 3/3, Q6: 2/2 *(Q7 Character-GPT: 0đ, Q8 AI Reflection: 1đ)* |
-| **Tổng cộng** | **4 bài lab** | | **102 / 100** | Đạt tối đa trên toàn bộ 4 bộ `autograder.py` |
+Nhánh `project5` chứa trọn bộ lời giải đạt **25 / 25 điểm** (`autograder.py`) cho hợp phần **Machine Learning** của bộ dự án **The Pac-Man Projects (UC Berkeley CS188)**, cùng **2 phần mở rộng thực tế** (nhận dạng chữ số trong môi trường nhiễu và kiểm thử ảnh vẽ tay từ MS Paint) và bộ tài liệu tự học trực quan.
 
 ---
 
-## 2. Nội dung Cốt lõi từng Hợp phần
+## 1. Những Kiến thức Project 5 Giảng dạy (Q1 – Q8)
 
-- **Search (`search/`):** Tìm kiếm theo chiều sâu (DFS), chiều rộng (BFS), chi phí đồng nhất (UCS), tìm kiếm A*, giải bài toán Corners, tìm đường ăn toàn bộ thức ăn (FoodSearch) và ăn điểm gần nhất (ClosestDot).
-- **Multi-Agent (`multiagent/`):** Tác tử phản xạ (Reflex Agent), tìm kiếm đối kháng Minimax, cắt tỉa Alpha-Beta, Expectimax và thiết kế hàm lượng giá trạng thái (`betterEvaluationFunction`).
-- **Reinforcement Learning (`reinforcement/`):** Lặp giá trị (Value Iteration), Prioritized Sweeping trên MDP Gridworld, Tabular Q-Learning, khám phá $\varepsilon$-greedy và Approximate Q-Learning.
-- **Machine Learning (`machinelearning/`):** Perceptron nhị phân (Q1), mạng MLP hồi quy $\sin(x)$ (Q2), mạng MLP phân loại chữ số viết tay MNIST (Q3), mạng hồi quy RNN nhận diện 5 ngôn ngữ (Q4), tích chập hai chiều vector hóa `Convolve` và CNN (Q5), cơ chế Causal Self-Attention (Q6) và khung `Character_GPT` (Q7).
+Project 5 đi theo đúng tiến trình phát triển của Mạng Nơ-ron và Học sâu trên nền tảng **PyTorch**:
+
+| Câu | Chủ đề & Kiến trúc | Tệp cài đặt | Điểm | Kiến thức cốt lõi |
+| :---: | :--- | :--- | :---: | :--- |
+| **Q1** | **Perceptron nhị phân** (`PerceptronModel`) | `models.py`, `train.py` | **5/5** | Phân lớp tuyến tính $w^\top x \ge 0$, quy tắc cập nhật $w \leftarrow w + y\cdot x$ trong `with no_grad():`, định lý hội tụ trên dữ liệu khả tách tuyến tính. |
+| **Q2** | **MLP Hồi quy $\sin(x)$** (`RegressionModel`) | `models.py`, `losses.py`, `train.py` | **5/5** | Định lý xấp xỉ phổ quát với ReLU (`1 → 128 → 128 → 1`, không đặt ReLU ở lớp ra), hàm mất mát `mse_loss`, tối ưu hóa `Adam`. |
+| **Q3** | **MLP Phân loại MNIST** (`DigitClassificationModel`) | `models.py`, `losses.py`, `train.py` | **5/5** | Kiến trúc hình phễu `784 → 256 → 128 → 10` (235.146 tham số), xuất raw logits cho `cross_entropy`, dừng sớm (Early Stopping) đạt **97,84%** test accuracy. |
+| **Q4** | **RNN Nhận diện ngôn ngữ** (`LanguageIDModel`) | `models.py`, `losses.py`, `train.py` | **5/5** | Chia sẻ trọng số theo thời gian $h_t = \text{ReLU}(W_x x_t + W_h h_{t-1} + b)$ trên 5 ngôn ngữ (47 ký tự), hoán vị trục `movedim(batch['x'], 1, 0)` từ `(B,L,47)` sang `(L,B,47)`. |
+| **Q5** | **Tích chập 2D & CNN** (`Convolve`, `DigitConvolutionalModel`) | `models.py`, `losses.py`, `train.py` | **3/3** | Tích chập 2D không padding ($H_{\text{out}} = H - k_h + 1$), tối ưu đảo vòng lặp theo trục bộ lọc $(k_h, k_w)$ để vector hóa C++/SIMD; đạt **98,00%** trên tập test nhỏ. |
+| **Q6** | **Causal Self-Attention** (`Attention`) | `models.py` | **2/2** | Scaled Dot-Product Attention $\text{Softmax}(QK^\top / \sqrt{C} + M_{\text{causal}})V$, đăng ký mặt nạ tam giác dưới qua `register_buffer` che token tương lai bằng $-\infty$. |
+| **Q7** | **Character-GPT** (`Transformer_Block`, `Character_GPT`) | `gpt_model.py`, `chargpt.py` | **0** | Lắp 6 khối Transformer (Attention + Residual + LayerNorm + Linear/ReLU) và sinh văn bản tự hồi quy bằng `generate()` với `torch.multinomial`. |
+| **Q8** | **AI Usage Reflection & Collaborators** | Gradescope | **1/1** | Khai báo trung thực việc sử dụng công cụ AI hỗ trợ (Google Gemini) và thành viên nhóm. |
 
 ---
 
-## 3. Hướng dẫn Chạy Kiểm thử Tự động
+## 2. Hai Phần Mở rộng Thực tế (`experiments/`)
+
+### 2.1. Nhận dạng chữ số trong môi trường nhiễu (`experiments/exp_noise.py`)
+Đánh giá độ bền của mô hình Q3 (`DigitClassificationModel`) trên toàn bộ **5.000 ảnh kiểm thử MNIST** dưới 3 hàm tạo nhiễu viết bằng `numpy.random.default_rng`:
+- **Nhiễu Gaussian (`add_gaussian_noise`):** Dùng `rng.normal(0.0, sigma, size=imgs.shape)` cộng vào ảnh rồi cắt về `[0, 1]` bằng `np.clip` ($\sigma \in \{0.1, 0.2, 0.3, 0.4, 0.5\}$).
+- **Nhiễu Muối tiêu (`add_salt_pepper_noise`):** Dùng `rng.random(imgs.shape)` đặt các điểm ảnh $< p/2$ thành `0.0` (tiêu) và $[p/2, p)$ thành `1.0` (muối) ($p \in \{0.05, 0.10, 0.20, 0.30\}$).
+- **Che khuất cục bộ (`add_occlusion`):** Dùng `rng.integers` chọn ngẫu nhiên góc trên-trái và xóa đen (`= 0.0`) một ô vuông $k\times k$ ($k \in \{4, 8, 12\}$).
+
+**Kết quả thực nghiệm đối chứng (`experiments/results/noise_robustness.csv`):**
+
+| Môi trường kiểm thử | `Q3-Clean` (Baseline) | `Q3-Clean + Median 3×3` | `Q3-NoiseAug` (Data Augmentation) |
+| :--- | :---: | :---: | :---: |
+| Ảnh sạch (MNIST test) | 97,84% | 96,96% (-0,88 đ%) | **98,04%** (+0,20 đ%) |
+| Gaussian ($\sigma = 0,5$) | 45,68% | 75,56% (+29,88 đ%) | **90,34%** (+44,66 đ%) |
+| Muối tiêu ($p = 0,30$) | 53,94% | **92,22%** (+38,28 đ%) | 91,08% (+37,14 đ%) |
+| Che khuất cục bộ ($12\times 12$) | 63,32% | 57,48% (-5,84 đ%) | **88,74%** (+25,42 đ%) |
+
+### 2.2. Kiểm thử ảnh chữ số viết tay từ MS Paint (`experiments/test_paint_digit.py`)
+Lưu sẵn 3 trọng số (`experiments/checkpoints/q3_digit_mlp.pt`, `q3_digit_mlp_noisy.pt`, `q5_digit_cnn.pt`) và triển khai pipeline 5 bước căn chỉnh miền dữ liệu chuẩn MNIST: tự động đảo nền trắng $\to$ đen, khử nhiễu nền & cắt khung bao, làm dày nhẹ nét quá mảnh (`MaxFilter`), thu nhỏ giữ tỉ lệ vào hộp `20×20` và căn trọng tâm khối lượng về tâm `(13.5, 13.5)` của khung `28×28`.
+
+---
+
+## 3. Tài liệu Học & Hướng dẫn Chạy Nhanh
+
+- **Giáo trình chi tiết lý thuyết & giải thích từng dòng code:** [`PROJECT5_GUIDE.md`](./PROJECT5_GUIDE.md)
+- **Web mô phỏng tương tác (mở trực tiếp bằng trình duyệt):** [`project5_interactive_guide.html`](./project5_interactive_guide.html)
 
 ```powershell
-# Project 1: Search
-cd search
-python autograder.py --no-graphics
-
-# Project 2: Multi-Agent
-cd ..\multiagent
-python autograder.py --no-graphics
-
-# Project 3: Reinforcement Learning
-cd ..\reinforcement
-python autograder.py --no-graphics
-
-# Project 5: Machine Learning (yêu cầu PyTorch)
-cd ..\machinelearning
+# 1. Chấm điểm tự động Project 5 (25/25 điểm)
+cd machinelearning
 python autograder.py
+
+# 2. Chạy thí nghiệm nhận dạng chữ số trong môi trường nhiễu (sinh CSV + 2 biểu đồ)
+cd ..
+python experiments/exp_noise.py
+
+# 3. Test ảnh chữ số tự vẽ từ MS Paint (tự mở hộp thoại chọn ảnh Windows)
+python experiments/test_paint_digit.py
 ```
-
----
-
-## 4. Phần Mở rộng Project 5
-
-- **Nhận dạng chữ số trong môi trường nhiễu (`experiments/exp_noise.py`):** Đánh giá trên 5.000 ảnh MNIST kiểm thử dưới 3 loại nhiễu (Gaussian, Muối tiêu, Che khuất cục bộ), so sánh `Q3-Clean`, `Q3-Clean + Median 3x3` và `Q3-NoiseAug` (đạt 98,04% ảnh sạch, 90,34% Gaussian $\sigma=0,5$, 91,08% Muối tiêu $p=0,30$ và 88,74% Che khuất $12\times 12$).
-- **Kiểm thử ảnh vẽ tay từ MS Paint (`experiments/test_paint_digit.py`):** Tự động căn chỉnh miền dữ liệu chuẩn MNIST (đảo nền trắng sang đen, cắt khung bao, co giãn giữ tỉ lệ $20\times 20$, căn trọng tâm khối lượng vào $28\times 28$) và dự đoán trực tiếp bằng trọng số Q3 MLP và Q5 CNN đã lưu.
-- **Tài liệu học & mô phỏng tương tác:** `PROJECT5_GUIDE.md` và `project5_interactive_guide.html`.

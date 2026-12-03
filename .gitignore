@@ -1,30 +1,24 @@
-# Ignore everything by default
+# Ignore everything by default (Project 5 branch)
 *
 
-# Track core config & README
+# Track core config, README & Project 5 guides
 !.gitignore
 !README.md
+!PROJECT5_GUIDE.md
+!project5_interactive_guide.html
 
-# Track full runnable CS188 lab folders (Projects 1, 2, 3, 5)
-!search/
-!search/**
-!multiagent/
-!multiagent/**
-!reinforcement/
-!reinforcement/**
+# Track Project 5 core lab (machinelearning/)
 !machinelearning/
 !machinelearning/**
 
-# Exclude Python caches, logs, archives & local/personal files
+# Track Project 5 extensions (noise robustness + MS Paint tester)
+!experiments/
+!experiments/**
+
+# Exclude caches, logs, archives & local/personal files (latex/, skill/, other projects)
 __pycache__/
 **/__pycache__/
 *.pyc
 *.pyo
 *.log
 *.zip
-
-# Project 5 Extensions
-!experiments/
-!experiments/**
-!PROJECT5_GUIDE.md
-!project5_interactive_guide.html
