@@ -44,3 +44,11 @@ python autograder.py --no-graphics
 cd ..\machinelearning
 python autograder.py
 ```
+
+---
+
+## 4. Phần Mở rộng Project 5
+
+- **Nhận dạng chữ số trong môi trường nhiễu (`experiments/exp_noise.py`):** Đánh giá trên 5.000 ảnh MNIST kiểm thử dưới 3 loại nhiễu (Gaussian, Muối tiêu, Che khuất cục bộ), so sánh `Q3-Clean`, `Q3-Clean + Median 3x3` và `Q3-NoiseAug` (đạt 98,04% ảnh sạch, 90,34% Gaussian $\sigma=0,5$, 91,08% Muối tiêu $p=0,30$ và 88,74% Che khuất $12\times 12$).
+- **Kiểm thử ảnh vẽ tay từ MS Paint (`experiments/test_paint_digit.py`):** Tự động căn chỉnh miền dữ liệu chuẩn MNIST (đảo nền trắng sang đen, cắt khung bao, co giãn giữ tỉ lệ $20\times 20$, căn trọng tâm khối lượng vào $28\times 28$) và dự đoán trực tiếp bằng trọng số Q3 MLP và Q5 CNN đã lưu.
+- **Tài liệu học & mô phỏng tương tác:** `PROJECT5_GUIDE.md` và `project5_interactive_guide.html`.

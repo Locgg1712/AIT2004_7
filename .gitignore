@@ -22,3 +22,9 @@ __pycache__/
 *.pyo
 *.log
 *.zip
+
+# Project 5 Extensions
+!experiments/
+!experiments/**
+!PROJECT5_GUIDE.md
+!project5_interactive_guide.html
