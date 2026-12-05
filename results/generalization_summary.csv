@@ -1,0 +1,3 @@
+algorithm,project,regime,episodes,win_rate,mean_score,mean_food_completion,win_rate_gap_vs_train15,food_gap_vs_train15,score_gap_vs_train15
+P3_ApproxQ,P3 (RL),"15x15_train (s0,s1)",1,0,-30.0,0.8125,0,0.0,0.0
+P5_MLPPolicy,P5 (ML / MLP),"15x15_train (s0,s1)",1,0,-70.0,0.5625,0,0.0,0.0
