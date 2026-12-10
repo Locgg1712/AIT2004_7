@@ -35,7 +35,6 @@ Good luck and happy searching!
 """
 
 from typing import List, Tuple, Any
-from itertools import permutations
 from game import Directions
 from game import Agent
 from game import Actions
@@ -271,6 +270,7 @@ def euclideanHeuristic(position, problem, info={}):
 # This portion is incomplete.  Time to write code!  #
 #####################################################
 
+# ==================== CÂU 5 (Q5): Finding All the Corners (CornersProblem) ====================
 class CornersProblem(search.SearchProblem):
     """
     This search problem finds paths through all four corners of a layout.
@@ -283,7 +283,6 @@ class CornersProblem(search.SearchProblem):
         Stores the walls, pacman's starting position and corners.
         """
         self.walls = startingGameState.getWalls()
-        self.startingGameState = startingGameState
         self.startingPosition = startingGameState.getPacmanPosition()
         top, right = self.walls.height-2, self.walls.width-2
         self.corners = ((1,1), (1,top), (right, 1), (right, top))
@@ -291,23 +290,25 @@ class CornersProblem(search.SearchProblem):
             if not startingGameState.hasFood(*corner):
                 print('Warning: no food in corner ' + str(corner))
         self._expanded = 0 # DO NOT CHANGE; Number of search nodes expanded
-        self.heuristicInfo = {}
 
     def getStartState(self):
         """
         Returns the start state (in your state space, not the full Pacman state
         space)
         """
-        visited = frozenset()
-        if self.startingPosition in self.corners:
-            visited = frozenset((self.startingPosition,))
+        "*** YOUR CODE HERE ***"
+        # Trạng thái = (vị trí Pacman, bộ 4 giá trị bool cho biết góc nào đã thăm).
+        # Chỉ chứa thông tin cần thiết, không chứa GameState.
+        visited = tuple(self.startingPosition == c for c in self.corners)
         return (self.startingPosition, visited)
 
     def isGoalState(self, state: Any):
         """
         Returns whether this search state is a goal state of the problem.
         """
-        return len(state[1]) == len(self.corners)
+        "*** YOUR CODE HERE ***"
+        # Đích: cả bốn góc đều đã được thăm.
+        return all(state[1])
 
     def getSuccessors(self, state: Any):
         """
@@ -328,18 +329,15 @@ class CornersProblem(search.SearchProblem):
             #   dx, dy = Actions.directionToVector(action)
             #   nextx, nexty = int(x + dx), int(y + dy)
             #   hitsWall = self.walls[nextx][nexty]
-
-            x, y = state[0]
-            dx, dy = Actions.directionToVector(action)
-            nextx, nexty = int(x + dx), int(y + dy)
-            if self.walls[nextx][nexty]:
-                continue
-
-            next_position = (nextx, nexty)
-            visited = state[1]
-            if next_position in self.corners and next_position not in visited:
-                visited = visited | frozenset((next_position,))
-            successors.append(((next_position, visited), action, 1))
+            "*** YOUR CODE HERE ***"
+            (x, y), visited = state #tách biến
+            dx, dy = Actions.directionToVector(action) #đổi hướng thành tọa độ
+            nextx, nexty = int(x + dx), int(y + dy) #tọa độ mới
+            if not self.walls[nextx][nexty]:
+                nextPos = (nextx, nexty) #k đụng tường thì sẽ đi tiếp hướng đó đến khi ăn hết
+                nextVisited = tuple(v or nextPos == c
+                                    for v, c in zip(visited, self.corners))
+                successors.append(((nextPos, nextVisited), action, 1))
 
         self._expanded += 1 # DO NOT CHANGE
         return successors
@@ -358,6 +356,7 @@ class CornersProblem(search.SearchProblem):
         return len(actions)
 
 
+# ==================== CÂU 6 (Q6): Corners Problem - Heuristic ====================
 def cornersHeuristic(state: Any, problem: CornersProblem):
     """
     A heuristic for the CornersProblem that you defined.
@@ -374,29 +373,55 @@ def cornersHeuristic(state: Any, problem: CornersProblem):
     corners = problem.corners # These are the corner coordinates
     walls = problem.walls # These are the walls of the maze, as a Grid (game.py)
 
+    "*** YOUR CODE HERE ***"
+    # Heuristic: độ dài đường đi ngắn nhất (theo khoảng cách mê cung thật)
+    # xuất phát từ vị trí hiện tại và đi qua tất cả các góc chưa thăm, xét
+    # trên bài toán nới lỏng chỉ gồm các góc (TSP nhỏ, tối đa 4! = 24 thứ tự).
+    # - Chấp nhận được: mọi lời giải thật phải đi qua các góc theo một thứ tự
+    #   nào đó, mỗi đoạn dài ít nhất bằng khoảng cách mê cung.
+    # - Nhất quán: mỗi bước di chuyển chỉ làm d(pos, góc đầu) đổi tối đa 1,
+    #   phần còn lại không đổi, nên h giảm tối đa 1 = chi phí bước đi.
+    from itertools import permutations #sinh hoán vị
     position, visited = state
-    remaining = [corner for corner in corners if corner not in visited]
+    remaining = [c for c, v in zip(corners, visited) if not v] #lọc ra góc chưa thăm
     if not remaining:
         return 0
-
-    def maze_distance(point1, point2):
-        key = tuple(sorted((point1, point2)))
-        if key not in problem.heuristicInfo:
-            problem.heuristicInfo[key] = mazeDistance(
-                point1, point2, problem.startingGameState
-            )
-        return problem.heuristicInfo[key]
-
-    best = float('inf')
+    info = getattr(problem, 'heuristicInfo', None)
+    if info is None:
+        info = problem.heuristicInfo = {}
+    best = None
     for order in permutations(remaining):
-        total_distance = 0
-        current = position
-        for corner in order:
-            total_distance += maze_distance(current, corner)
-            current = corner
-        best = min(best, total_distance)
-    return best
+        cost = _gridDistance(order[0], position, walls, info)
+        for a, b in zip(order, order[1:]):
+            cost += _gridDistance(a, b, walls, info)
+        if best is None or cost < best:
+            best = cost
+    return best #thử từng hoán vị trả về ngắn nhất 
 
+
+# ==================== HÀM PHỤ TRỢ DÙNG CHUNG CHO CÂU 6 & CÂU 7 (Q6-Q7) ====================
+def _bfsDistances(source, walls):
+    """BFS trên lưới từ ô source, trả về dict {ô: khoảng cách mê cung}."""
+    from collections import deque
+    dist = {source: 0}
+    frontier = deque([source]) #hàng đợi chứa sẵn ô xp
+    while frontier:
+        x, y = frontier.popleft()
+        for dx, dy in ((0, 1), (0, -1), (1, 0), (-1, 0)):
+            nxt = (x + dx, y + dy) #tính tọa độ ô cạnh
+            if nxt not in dist and not walls[nxt[0]][nxt[1]]: #điều kiện
+                dist[nxt] = dist[(x, y)] + 1 
+                frontier.append(nxt) #đẩy vào hàng đợi
+    return dist
+#tính khoảng cách thật 
+
+def _gridDistance(source, target, walls, cache):
+    """Khoảng cách mê cung từ source tới target, lưu đệm bảng BFS theo source."""
+    key = ('bfs', source)
+    if key not in cache:
+        cache[key] = _bfsDistances(source, walls)
+    return cache[key].get(target, 0)
+#lưu lại kết quả 
 class AStarCornersAgent(SearchAgent):
     "A SearchAgent for FoodSearchProblem using A* and your foodHeuristic"
     def __init__(self):
@@ -459,6 +484,7 @@ class AStarFoodSearchAgent(SearchAgent):
         self.searchFunction = lambda prob: search.aStarSearch(prob, foodHeuristic)
         self.searchType = FoodSearchProblem
 
+# ==================== CÂU 7 (Q7): Eating All The Dots (foodHeuristic) ====================
 def foodHeuristic(state: Tuple[Tuple, List[List]], problem: FoodSearchProblem):
     """
     Your heuristic for the FoodSearchProblem goes here.
@@ -488,21 +514,30 @@ def foodHeuristic(state: Tuple[Tuple, List[List]], problem: FoodSearchProblem):
     problem.heuristicInfo['wallCount']
     """
     position, foodGrid = state
-    position, foodGrid = state
-    food = foodGrid.asList()
-    if not food:
+    "*** YOUR CODE HERE ***"
+    # Heuristic: với mọi cặp thức ăn (a, b), Pacman phải đi tới a hoặc b
+    # trước, rồi đi tiếp tới cái còn lại, nên chi phí còn lại ít nhất là
+    #     min(d(pos, a), d(pos, b)) + d(a, b)
+    # với d là khoảng cách mê cung thật (tính bằng BFS, lưu đệm).
+    # Lấy max trên mọi cặp (kể cả a = b, tức d(pos, a)).
+    # - Chấp nhận được: mỗi số hạng là cận dưới của chi phí thật.
+    # - Nhất quán: mỗi số hạng thay đổi tối đa 1 sau một bước đi (kể cả khi
+    #   ăn một viên), và max của các hàm nhất quán vẫn nhất quán.
+    foods = foodGrid.asList() #lấy thức ăn còn lại
+    if not foods:
         return 0
-
-    max_distance = 0
-    for food_position in food:
-        key = tuple(sorted((position, food_position)))
-        if key not in problem.heuristicInfo:
-            problem.heuristicInfo[key] = mazeDistance(
-                position, food_position, problem.startingGameState
-            )
-        max_distance = max(max_distance, problem.heuristicInfo[key])
-    return max_distance
-
+    info = problem.heuristicInfo
+    walls = problem.walls
+    toPos = [_gridDistance(f, position, walls, info) for f in foods]
+    best = max(toPos) #lấy khoảng xa nhất 
+    for i in range(len(foods)):
+        for j in range(i + 1, len(foods)):
+            value = min(toPos[i], toPos[j]) + _gridDistance(foods[i], foods[j], walls, info)
+            if value > best:
+                best = value
+    return best
+#duyệt cặp 2 viên lấy max
+# ==================== CÂU 8 (Q8): Suboptimal Search (ClosestDotSearchAgent & AnyFoodSearchProblem) ====================
 class ClosestDotSearchAgent(SearchAgent):
     "Search for all food using a sequence of searches"
     def registerInitialState(self, state):
@@ -531,8 +566,11 @@ class ClosestDotSearchAgent(SearchAgent):
         walls = gameState.getWalls()
         problem = AnyFoodSearchProblem(gameState)
 
+        "*** YOUR CODE HERE ***"
+        # BFS trả về đường đi ít bước nhất tới ô có thức ăn gần nhất.
         return search.breadthFirstSearch(problem)
 
+# [Q8] Định nghĩa bài toán tìm đường tới bất kỳ ô thức ăn nào
 class AnyFoodSearchProblem(PositionSearchProblem):
     """
     A search problem for finding a path to any food.
@@ -566,6 +604,8 @@ class AnyFoodSearchProblem(PositionSearchProblem):
         """
         x,y = state
 
+        "*** YOUR CODE HERE ***"
+        # Đích: bất kỳ ô nào còn thức ăn.
         return self.food[x][y]
 
 def mazeDistance(point1: Tuple[int, int], point2: Tuple[int, int], gameState: pacman.GameState) -> int:

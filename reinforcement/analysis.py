@@ -19,26 +19,31 @@
 # Set the given parameters to obtain the specified policies through
 # value iteration.
 
+# ==================== CÂU 2 (Q2): Bridge Crossing Analysis ====================
 def question2():
     answerDiscount = 0.9
-    answerNoise = 0.0
+    answerNoise = 0.0  # Bỏ nhiễu: không còn rủi ro rơi xuống vực khi qua cầu
     return answerDiscount, answerNoise
 
+# ==================== CÂU 3 (Q3a - Q3e): Policies (DiscountGrid) ====================
 def question3a():
-    answerDiscount = 0.2
+    # Chiết khấu thấp -> ưu tiên lối ra gần (+1); không nhiễu -> dám đi sát vực
+    answerDiscount = 0.3
     answerNoise = 0.0
     answerLivingReward = 0.0
     return answerDiscount, answerNoise, answerLivingReward
     # If not possible, return 'NOT POSSIBLE'
 
 def question3b():
-    answerDiscount = 0.2
+    # Chiết khấu thấp -> lối ra gần; có nhiễu -> đi vòng tránh vực
+    answerDiscount = 0.3
     answerNoise = 0.2
     answerLivingReward = 0.0
     return answerDiscount, answerNoise, answerLivingReward
     # If not possible, return 'NOT POSSIBLE'
 
 def question3c():
+    # Chiết khấu cao -> lối ra xa (+10); không nhiễu -> đi sát vực
     answerDiscount = 0.9
     answerNoise = 0.0
     answerLivingReward = 0.0
@@ -46,6 +51,7 @@ def question3c():
     # If not possible, return 'NOT POSSIBLE'
 
 def question3d():
+    # Chiết khấu cao -> lối ra xa; có nhiễu -> đi vòng tránh vực
     answerDiscount = 0.9
     answerNoise = 0.2
     answerLivingReward = 0.0
@@ -53,14 +59,21 @@ def question3d():
     # If not possible, return 'NOT POSSIBLE'
 
 def question3e():
-    answerDiscount = 1.0
-    answerNoise = 0.0
+    # Phần thưởng sống rất lớn -> không bao giờ muốn kết thúc
+    answerDiscount = 0.9
+    answerNoise = 0.2
     answerLivingReward = 10.0
     return answerDiscount, answerNoise, answerLivingReward
     # If not possible, return 'NOT POSSIBLE'
 
+# ==================== CÂU 7 (Q7): Bridge Crossing Revisited ====================
 def question7():
+    # Với 50 tập, không có cặp (epsilon, learning rate) nào học được chính sách
+    # tối ưu với xác suất > 99%: khám phá ít thì không tìm ra lối +10 ở xa,
+    # khám phá nhiều (ngẫu nhiên) thì gần như không thể đi hết cây cầu hẹp
+    # mà không rơi xuống vực trong vòng 50 tập.
     return 'NOT POSSIBLE'
+    # If not possible, return 'NOT POSSIBLE'
 
 if __name__ == '__main__':
     print('Answers to analysis questions:')

@@ -72,6 +72,34 @@ def tinyMazeSearch(problem):
     w = Directions.WEST
     return  [s, s, w, s, w, w, s, w]
 
+#  HÀM DÙNG CHUNG CHO CÂU 1, 2, 3, 4 
+def _graphSearch(problem: SearchProblem, fringe, push):
+    """
+    Thuật toán tìm kiếm đồ thị tổng quát (graph search).
+
+    fringe: cấu trúc dữ liệu biên (Stack / Queue / PriorityQueue trong util.py).
+    push(fringe, state, actions, cost): hàm đưa một nút vào biên; mỗi thuật
+    toán chỉ khác nhau ở cách quản lý biên.
+    Một nút gồm (trạng thái, danh sách hành động từ đầu, tổng chi phí g).
+    Trạng thái chỉ được đánh dấu "đã mở rộng" khi được lấy ra khỏi biên,
+    nên không bao giờ mở rộng một trạng thái hai lần.
+    """
+    start = problem.getStartState()
+    push(fringe, start, [], 0)
+    expanded = set() #tạo tập rỗng.
+    while not fringe.isEmpty(): #lặp đến khi hết nút khám phá
+        state, actions, cost = fringe.pop() #lấy đúng quy tắc của thuật toán
+        if state in expanded:
+            continue #có r bỏ qua
+        if problem.isGoalState(state):
+            return actions
+        expanded.add(state) #thêm vào tập rỗng nếu k phải đích
+        for successor, action, stepCost in problem.getSuccessors(state): #lấy ô hàng xóm  , chi phí và hướng 
+            if successor not in expanded:#chưa có ở rỗng -> tạo đường đi mới 
+                push(fringe, successor, actions + [action], cost + stepCost) 
+    return []  # Không tìm thấy lời giải
+
+# ==================== CÂU 1 (Q1): Depth First Search (DFS) ====================
 def depthFirstSearch(problem: SearchProblem):
     """
     Search the deepest nodes in the search tree first.
@@ -86,74 +114,26 @@ def depthFirstSearch(problem: SearchProblem):
     print("Is the start a goal?", problem.isGoalState(problem.getStartState()))
     print("Start's successors:", problem.getSuccessors(problem.getStartState()))
     """
-    frontier = util.Stack()
-    frontier.push((problem.getStartState(), []))
-    visited = set()
+    "*** YOUR CODE HERE ***"
+    # Biên là ngăn xếp (LIFO): luôn mở rộng nút sâu nhất trước.
+    return _graphSearch(problem, util.Stack(),
+                        lambda f, s, a, c: f.push((s, a, c)))
 
-    while not frontier.isEmpty():
-        state, actions = frontier.pop()
-
-        if state in visited:
-            continue
-        visited.add(state)
-
-        if problem.isGoalState(state):
-            return actions
-
-        for successor, action, _ in problem.getSuccessors(state):
-            if successor not in visited:
-                frontier.push((successor, actions + [action]))
-
-    return []
-
+# ==================== CÂU 2 (Q2): Breadth First Search (BFS) ====================
 def breadthFirstSearch(problem: SearchProblem):
     """Search the shallowest nodes in the search tree first."""
-    frontier = util.Queue()
-    frontier.push((problem.getStartState(), []))
-    visited = set()
+    "*** YOUR CODE HERE ***"
+    # Biên là hàng đợi (FIFO): mở rộng theo từng lớp độ sâu.
+    return _graphSearch(problem, util.Queue(),
+                        lambda f, s, a, c: f.push((s, a, c)))
 
-    while not frontier.isEmpty():
-        state, actions = frontier.pop()
-
-        if state in visited:
-            continue
-        visited.add(state)
-
-        if problem.isGoalState(state):
-            return actions
-
-        for successor, action, _ in problem.getSuccessors(state):
-            if successor not in visited:
-                frontier.push((successor, actions + [action]))
-
-    return []
-
+# ==================== CÂU 3 (Q3): Uniform Cost Search (UCS) ====================
 def uniformCostSearch(problem: SearchProblem):
     """Search the node of least total cost first."""
-    frontier = util.PriorityQueue()
-    frontier.push((problem.getStartState(), [], 0), 0)
-    best_cost = {}
-    expanded_cost = {}
-
-    while not frontier.isEmpty():
-        state, actions, cost = frontier.pop()
-
-        if state in best_cost and cost > best_cost[state]:
-            continue
-        if state in expanded_cost and cost >= expanded_cost[state]:
-            continue
-        best_cost[state] = cost
-        expanded_cost[state] = cost
-
-        if problem.isGoalState(state):
-            return actions
-
-        for successor, action, step_cost in problem.getSuccessors(state):
-            new_cost = cost + step_cost
-            if successor not in best_cost or new_cost < best_cost[successor]:
-                frontier.push((successor, actions + [action], new_cost), new_cost)
-
-    return []
+    "*** YOUR CODE HERE ***"
+    # Biên là hàng đợi ưu tiên theo g(n) = tổng chi phí đường đi.
+    return _graphSearch(problem, util.PriorityQueue(),
+                        lambda f, s, a, c: f.push((s, a, c), c))
 
 def nullHeuristic(state, problem=None):
     """
@@ -162,34 +142,13 @@ def nullHeuristic(state, problem=None):
     """
     return 0
 
+# ==================== CÂU 4 (Q4): A* Search ====================
 def aStarSearch(problem: SearchProblem, heuristic=nullHeuristic):
     """Search the node that has the lowest combined cost and heuristic first."""
-    frontier = util.PriorityQueue()
-    start = problem.getStartState()
-    frontier.push((start, [], 0), heuristic(start, problem))
-    best_cost = {}
-    expanded_cost = {}
-
-    while not frontier.isEmpty():
-        state, actions, cost = frontier.pop()
-
-        if state in best_cost and cost > best_cost[state]:
-            continue
-        if state in expanded_cost and cost >= expanded_cost[state]:
-            continue
-        best_cost[state] = cost
-        expanded_cost[state] = cost
-
-        if problem.isGoalState(state):
-            return actions
-
-        for successor, action, step_cost in problem.getSuccessors(state):
-            new_cost = cost + step_cost
-            if successor not in best_cost or new_cost < best_cost[successor]:
-                priority = new_cost + heuristic(successor, problem)
-                frontier.push((successor, actions + [action], new_cost), priority)
-
-    return []
+    "*** YOUR CODE HERE ***"
+    # Biên là hàng đợi ưu tiên theo f(n) = g(n) + h(n).
+    return _graphSearch(problem, util.PriorityQueue(),
+                        lambda f, s, a, c: f.push((s, a, c), c + heuristic(s, problem)))
 
 
 # Abbreviations

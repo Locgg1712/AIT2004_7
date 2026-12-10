@@ -31,6 +31,7 @@ import mdp, util
 from learningAgents import ValueEstimationAgent
 import collections
 
+# ==================== CÂU 1 (Q1): Value Iteration ====================
 class ValueIterationAgent(ValueEstimationAgent):
     """
         * Please read learningAgents.py before reading this.*
@@ -62,13 +63,16 @@ class ValueIterationAgent(ValueEstimationAgent):
     def runValueIteration(self):
         # Write value iteration code here
         "*** YOUR CODE HERE ***"
+        # Phiên bản "batch": V_k được tính hoàn toàn từ bản sao cố định V_{k-1}.
         for _ in range(self.iterations):
             newValues = util.Counter()
             for state in self.mdp.getStates():
-                if not self.mdp.isTerminal(state):
-                    action = self.computeActionFromValues(state)
-                    if action is not None:
-                        newValues[state] = self.computeQValueFromValues(state, action)
+                if self.mdp.isTerminal(state):
+                    continue  # Trạng thái kết thúc giữ giá trị 0
+                actions = self.mdp.getPossibleActions(state)
+                if actions:
+                    newValues[state] = max(self.computeQValueFromValues(state, a)
+                                           for a in actions)
             self.values = newValues
 
 
@@ -85,11 +89,10 @@ class ValueIterationAgent(ValueEstimationAgent):
           value function stored in self.values.
         """
         "*** YOUR CODE HERE ***"
-        qValue = 0.0
-        for nextState, prob in self.mdp.getTransitionStatesAndProbs(state, action):
-            reward = self.mdp.getReward(state, action, nextState)
-            qValue += prob * (reward + self.discount * self.values[nextState])
-        return qValue
+        # Q(s,a) = sum_{s'} T(s,a,s') * [R(s,a,s') + gamma * V(s')]
+        return sum(prob * (self.mdp.getReward(state, action, nextState)
+                           + self.discount * self.values[nextState])
+                   for nextState, prob in self.mdp.getTransitionStatesAndProbs(state, action))
 
     def computeActionFromValues(self, state):
         """
@@ -101,12 +104,13 @@ class ValueIterationAgent(ValueEstimationAgent):
           terminal state, you should return None.
         """
         "*** YOUR CODE HERE ***"
-        if self.mdp.isTerminal(state):
-            return None
-        actions = self.mdp.getPossibleActions(state)
-        if not actions:
-            return None
-        return max(actions, key=lambda a: self.computeQValueFromValues(state, a))
+        # pi(s) = argmax_a Q(s,a); trả về None nếu không có hành động hợp lệ.
+        bestAction, bestValue = None, None
+        for action in self.mdp.getPossibleActions(state):
+            q = self.computeQValueFromValues(state, action)
+            if bestValue is None or q > bestValue:
+                bestAction, bestValue = action, q
+        return bestAction #trả về hướng đi tốt nhất
 
     def getPolicy(self, state):
         return self.computeActionFromValues(state)
@@ -119,6 +123,7 @@ class ValueIterationAgent(ValueEstimationAgent):
         return self.computeQValueFromValues(state, action)
 
 
+# ==================== CÂU 4 (Q4 - Điểm thưởng): Prioritized Sweeping Value Iteration ====================
 class PrioritizedSweepingValueIterationAgent(ValueIterationAgent):
     """
         * Please read learningAgents.py before reading this.*
@@ -138,37 +143,40 @@ class PrioritizedSweepingValueIterationAgent(ValueIterationAgent):
 
     def runValueIteration(self):
         "*** YOUR CODE HERE ***"
-        predecessors = collections.defaultdict(set)
-        for state in self.mdp.getStates():
-            if not self.mdp.isTerminal(state):
-                for action in self.mdp.getPossibleActions(state):
-                    for nextState, prob in self.mdp.getTransitionStatesAndProbs(state, action):
-                        if prob > 0:
-                            predecessors[nextState].add(state)
+        states = self.mdp.getStates()
 
-        pq = util.PriorityQueue()
-        for state in self.mdp.getStates():
-            if not self.mdp.isTerminal(state):
-                actions = self.mdp.getPossibleActions(state)
-                if actions:
-                    maxQ = max(self.computeQValueFromValues(state, a) for a in actions)
-                    diff = abs(self.values[state] - maxQ)
-                    pq.update(state, -diff)
+        # 1. Tính tập tiền nhiệm (predecessors) của mọi trạng thái.
+        predecessors = {state: set() for state in states}
+        for state in states:
+            for action in self.mdp.getPossibleActions(state):
+                for nextState, prob in self.mdp.getTransitionStatesAndProbs(state, action):
+                    if prob > 0:
+                        predecessors.setdefault(nextState, set()).add(state)
 
+        def error(state):
+            """|V(s) - max_a Q(s,a)|: mức sai lệch so với cập nhật Bellman."""
+            best = max(self.computeQValueFromValues(state, a)
+                       for a in self.mdp.getPossibleActions(state))
+            return abs(self.values[state] - best)
+
+        # 2-3. Đưa mọi trạng thái không kết thúc vào hàng đợi với ưu tiên -diff.
+        queue = util.PriorityQueue()
+        for state in states:
+            if not self.mdp.isTerminal(state) and self.mdp.getPossibleActions(state):
+                queue.push(state, -error(state))
+
+        # 4. Lần lượt cập nhật trạng thái có sai lệch lớn nhất.
         for _ in range(self.iterations):
-            if pq.isEmpty():
+            if queue.isEmpty():
                 break
-            state = pq.pop()
+            state = queue.pop()
             if not self.mdp.isTerminal(state):
-                actions = self.mdp.getPossibleActions(state)
-                if actions:
-                    self.values[state] = max(self.computeQValueFromValues(state, a) for a in actions)
-            for p in predecessors[state]:
-                if not self.mdp.isTerminal(p):
-                    actions = self.mdp.getPossibleActions(p)
-                    if actions:
-                        maxQ_p = max(self.computeQValueFromValues(p, a) for a in actions)
-                        diff = abs(self.values[p] - maxQ_p)
-                        if diff > self.theta:
-                            pq.update(p, -diff)
+                self.values[state] = max(self.computeQValueFromValues(state, a)
+                                         for a in self.mdp.getPossibleActions(state))
+            for pred in predecessors[state]:
+                if self.mdp.isTerminal(pred) or not self.mdp.getPossibleActions(pred):
+                    continue
+                diff = error(pred)
+                if diff > self.theta:
+                    queue.update(pred, -diff)
 

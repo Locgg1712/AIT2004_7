@@ -18,6 +18,7 @@ from featureExtractors import *
 
 import random,util,math
 
+# ==================== CÂU 5 (Q5) & CÂU 6 (Q6): Q-Learning & Epsilon-Greedy ====================
 class QLearningAgent(ReinforcementAgent):
     """
       Q-Learning Agent
@@ -38,13 +39,16 @@ class QLearningAgent(ReinforcementAgent):
         - self.getLegalActions(state)
           which returns legal actions for a state
     """
+    # [Q5] Khởi tạo bảng Q
     def __init__(self, **args):
         "You can initialize Q-values here..."
         ReinforcementAgent.__init__(self, **args)
 
         "*** YOUR CODE HERE ***"
+        # Bảng Q: (trạng thái, hành động) -> giá trị, mặc định 0.
         self.qValues = util.Counter()
 
+    # [Q5] Lấy giá trị Q(state, action)
     def getQValue(self, state, action):
         """
           Returns Q(state,action)
@@ -55,6 +59,7 @@ class QLearningAgent(ReinforcementAgent):
         return self.qValues[(state, action)]
 
 
+    # [Q5] Tính V(state) = max_a Q(state, a)
     def computeValueFromQValues(self, state):
         """
           Returns max_action Q(state,action)
@@ -63,11 +68,13 @@ class QLearningAgent(ReinforcementAgent):
           terminal state, you should return a value of 0.0.
         """
         "*** YOUR CODE HERE ***"
-        legalActions = self.getLegalActions(state)
-        if not legalActions:
+        # V(s) = max_a Q(s,a); chỉ truy cập Q qua getQValue (để Q9 tái sử dụng).
+        actions = self.getLegalActions(state)
+        if not actions:
             return 0.0
-        return max(self.getQValue(state, action) for action in legalActions)
+        return max(self.getQValue(state, a) for a in actions)
 
+    # [Q5] Chọn hành động tối ưu argmax_a Q(state, a)
     def computeActionFromQValues(self, state):
         """
           Compute the best action to take in a state.  Note that if there
@@ -75,13 +82,16 @@ class QLearningAgent(ReinforcementAgent):
           you should return None.
         """
         "*** YOUR CODE HERE ***"
-        legalActions = self.getLegalActions(state)
-        if not legalActions:
+        # argmax_a Q(s,a), phá thế hòa ngẫu nhiên. Hành động chưa gặp có Q = 0
+        # nên vẫn được xét (không dùng Counter.argMax).
+        actions = self.getLegalActions(state)
+        if not actions:
             return None
         bestValue = self.computeValueFromQValues(state)
-        bestActions = [action for action in legalActions if self.getQValue(state, action) == bestValue]
-        return random.choice(bestActions)
+        bestActions = [a for a in actions if self.getQValue(state, a) == bestValue]
+        return random.choice(bestActions) #lấy random best choices
 
+    # ==================== CÂU 6 (Q6): Epsilon-Greedy ====================
     def getAction(self, state):
         """
           Compute the action to take in the current state.  With
@@ -97,6 +107,8 @@ class QLearningAgent(ReinforcementAgent):
         legalActions = self.getLegalActions(state)
         action = None
         "*** YOUR CODE HERE ***"
+        # Epsilon-greedy: với xác suất epsilon chọn ngẫu nhiên một hành động
+        # hợp lệ bất kỳ, ngược lại chọn hành động tốt nhất theo Q.
         if not legalActions:
             return None
         if util.flipCoin(self.epsilon):
@@ -106,6 +118,7 @@ class QLearningAgent(ReinforcementAgent):
 
         return action
 
+    # [Q5] Cập nhật bảng Q sau mỗi bước chuyển (s, a, s', r)
     def update(self, state, action, nextState, reward):
         """
           The parent class calls this to observe a
@@ -116,8 +129,10 @@ class QLearningAgent(ReinforcementAgent):
           it will be called on your behalf
         """
         "*** YOUR CODE HERE ***"
+        # Q(s,a) <- (1 - alpha) Q(s,a) + alpha [r + gamma max_a' Q(s',a')]
         sample = reward + self.discount * self.computeValueFromQValues(nextState)
-        self.qValues[(state, action)] = (1.0 - self.alpha) * self.getQValue(state, action) + self.alpha * sample
+        self.qValues[(state, action)] = ((1 - self.alpha) * self.getQValue(state, action)
+                                         + self.alpha * sample)
 
     def getPolicy(self, state):
         return self.computeActionFromQValues(state)
@@ -126,6 +141,7 @@ class QLearningAgent(ReinforcementAgent):
         return self.computeValueFromQValues(state)
 
 
+# ==================== CÂU 8 (Q8): Q-Learning và Pacman (kế thừa Q5 & Q6) ====================
 class PacmanQAgent(QLearningAgent):
     "Exactly the same as QLearningAgent, but with different default parameters"
 
@@ -158,6 +174,7 @@ class PacmanQAgent(QLearningAgent):
         return action
 
 
+# ==================== CÂU 9 (Q9): Approximate Q-Learning ====================
 class ApproximateQAgent(PacmanQAgent):
     """
        ApproximateQLearningAgent
@@ -180,18 +197,22 @@ class ApproximateQAgent(PacmanQAgent):
           where * is the dotProduct operator
         """
         "*** YOUR CODE HERE ***"
+        # Q(s,a) = sum_i w_i * f_i(s,a)
         features = self.featExtractor.getFeatures(state, action)
-        return self.weights * features
+        return sum(self.weights[f] * value for f, value in features.items())
 
     def update(self, state, action, nextState, reward):
         """
            Should update your weights based on transition
         """
         "*** YOUR CODE HERE ***"
-        difference = (reward + self.discount * self.computeValueFromQValues(nextState)) - self.getQValue(state, action)
+        # difference = [r + gamma max_a' Q(s',a')] - Q(s,a)
+        # w_i <- w_i + alpha * difference * f_i(s,a)
+        difference = (reward + self.discount * self.computeValueFromQValues(nextState)
+                      - self.getQValue(state, action))
         features = self.featExtractor.getFeatures(state, action)
-        for feature, value in features.items():
-            self.weights[feature] += self.alpha * difference * value
+        for f, value in features.items():
+            self.weights[f] += self.alpha * difference * value
 
     def final(self, state):
         "Called at the end of each game."
@@ -202,4 +223,4 @@ class ApproximateQAgent(PacmanQAgent):
         if self.episodesSoFar == self.numTraining:
             # you might want to print your weights here for debugging
             "*** YOUR CODE HERE ***"
-            pass
+            print('Final weights:', dict(self.weights))
