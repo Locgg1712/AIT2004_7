@@ -1,0 +1,3 @@
+# Required for Project 5 (MLPPolicyAgent) and charts
+numpy>=1.24
+matplotlib>=3.6
