@@ -33,7 +33,7 @@ def train_perceptron(model, dataset):
         "*** YOUR CODE HERE ***"
         while True:
             converged = True
-            for batch in dataloader:
+            for batch in dataloader: # cập nhật theo lô  
                 x = batch['x']
                 y = batch['label']
                 if model.get_prediction(x) != y.item():
@@ -68,7 +68,7 @@ def train_regression(model, dataset):
             x = batch['x']
             y = batch['label']
             optimizer.zero_grad()
-            loss = regression_loss(model(x), y)
+            loss = regression_loss(model(x), y) #dùng mse vì là bài toans hồi quy 
             loss.backward()
             optimizer.step()
             total_loss += loss.item()
