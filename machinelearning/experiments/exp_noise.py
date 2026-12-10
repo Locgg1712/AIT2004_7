@@ -34,8 +34,8 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-ROOT = os.path.dirname(HERE)
-PROJ_ML = os.path.join(ROOT, "machinelearning")
+PROJ_ML = os.path.dirname(HERE)
+ROOT = os.path.dirname(PROJ_ML)
 CKPT_DIR = os.path.join(HERE, "checkpoints")
 RES_DIR = os.path.join(HERE, "results")
 FIG_DIR = os.path.join(HERE, "figures")

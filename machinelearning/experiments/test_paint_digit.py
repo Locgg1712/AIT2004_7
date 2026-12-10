@@ -29,8 +29,8 @@ import torch.nn.functional as F
 from PIL import Image, ImageFilter
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-ROOT = os.path.dirname(HERE)
-PROJ_ML = os.path.join(ROOT, "machinelearning")
+PROJ_ML = os.path.dirname(HERE)
+ROOT = os.path.dirname(PROJ_ML)
 CKPT_DIR = os.path.join(HERE, "checkpoints")
 Q3_CKPT = os.path.join(CKPT_DIR, "q3_digit_mlp.pt")
 Q5_CKPT = os.path.join(CKPT_DIR, "q5_digit_cnn.pt")
